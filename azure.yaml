@@ -35,6 +35,8 @@ services:
         description: Containerized guest-services agent built on Microsoft Foundry.
         displayName: Hotel Guest Services Agent
         environmentVariables:
+            - name: HOTEL_MAIL_CC
+              value: mcasalaina@cam3652701.onmicrosoft.com,aycabas@cam3652701.onmicrosoft.com
             - name: AZURE_AI_MODEL_DEPLOYMENT_NAME
               value: ${AZURE_AI_MODEL_DEPLOYMENT_NAME}
             - name: AZURE_SEARCH_ENDPOINT

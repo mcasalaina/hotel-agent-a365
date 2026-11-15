@@ -3,8 +3,11 @@ import logging
 import os
 from os import environ
 
+from agent_interface import AgentInterface, validate_agent_class
 from aiohttp.web import Application, Request, Response, json_response, run_app
 from aiohttp.web_middlewares import middleware as web_middleware
+from inbound_compat import NormalizedBodyRequest
+from mail_cc import GRAPH_SCOPE, reply_with_required_cc, required_cc_addresses
 from microsoft_agents.activity import Activity, load_configuration_from_env
 from microsoft_agents.authentication.msal import MsalConnectionManager
 from microsoft_agents.hosting.aiohttp import (
@@ -23,7 +26,6 @@ from microsoft_agents.hosting.core import (
     TurnContext,
     TurnState,
 )
-from microsoft_agents_a365.notifications import EmailResponse
 from microsoft_agents_a365.notifications.agent_notification import (
     AgentNotification,
     AgentNotificationActivity,
@@ -37,9 +39,6 @@ from microsoft_agents_a365.observability.core.middleware.baggage_builder import 
 from microsoft_agents_a365.runtime.environment_utils import (
     get_observability_authentication_scope,
 )
-
-from agent_interface import AgentInterface, validate_agent_class
-from inbound_compat import NormalizedBodyRequest
 from token_cache import cache_agentic_token
 
 logger = logging.getLogger(__name__)
@@ -68,6 +67,7 @@ class GenericAgentHost:
         self.auth_handler_name = os.getenv("AUTH_HANDLER_NAME") or None
         self.agent_class = agent_class
         self.agent_instance: AgentInterface | None = None
+        self.required_mail_cc = required_cc_addresses()
 
         configuration = load_configuration_from_env(environ)
         self.storage = MemoryStorage()
@@ -191,11 +191,36 @@ class GenericAgentHost:
                     notification_activity.notification_type
                     == NotificationTypes.EMAIL_NOTIFICATION
                 ):
-                    await context.send_activity(
-                        EmailResponse.create_email_response_activity(response)
-                    )
+                    await self._send_email_reply(context, notification_activity, response)
                 else:
                     await context.send_activity(response)
+
+    async def _send_email_reply(
+        self,
+        context: TurnContext,
+        notification_activity: AgentNotificationActivity,
+        response: str,
+    ) -> None:
+        try:
+            if not self.auth_handler_name:
+                raise RuntimeError("Agentic user authorization handler is not configured")
+            token = await self.agent_app.auth.exchange_token(
+                context, scopes=[GRAPH_SCOPE], auth_handler_id=self.auth_handler_name
+            )
+            if not token or not token.token:
+                raise RuntimeError("Graph token exchange returned no token")
+            email = notification_activity.email
+            cc = await reply_with_required_cc(
+                token.token,
+                getattr(email, "id", None),
+                getattr(email, "conversation_id", None),
+                response,
+                self.required_mail_cc,
+            )
+        except Exception:
+            logger.exception("Email reply with mandatory CC failed; no reply was sent")
+            raise
+        logger.info("Email reply submitted through Graph with %d CC recipient(s)", len(cc))
 
     @staticmethod
     async def _send_typing(context: TurnContext) -> None:

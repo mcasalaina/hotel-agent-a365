@@ -70,6 +70,10 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
           }
           env: [
             {
+              name: 'HOTEL_MAIL_CC'
+              value: 'mcasalaina@cam3652701.onmicrosoft.com,aycabas@cam3652701.onmicrosoft.com'
+            }
+            {
               name: 'AZURE_CLIENT_ID'
               value: userAssignedIdentityClientId
             }

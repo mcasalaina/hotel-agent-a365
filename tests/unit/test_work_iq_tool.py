@@ -134,25 +134,18 @@ def test_work_iq_tool_rejects_empty_questions() -> None:
         asyncio.run(tool.query(" "))
 
 
-def test_work_iq_mail_action_tools_issue_explicit_send_requests(
+def test_work_iq_mail_actions_enforce_cc_without_model_selected_sends(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    questions: list[str] = []
+    requests: list[httpx.Request] = []
 
     class FakeTokenProvider:
         async def get_token(self, user_id: str, scope: str) -> str:
             return "delegated-token"
 
-    async def fake_query_runner(
-        project_endpoint: str,
-        model_deployment: str,
-        credential: Any,
-        servers: tuple[WorkIQServer, ...],
-        tokens: dict[str, str],
-        question: str,
-    ) -> str:
-        questions.append(question)
-        return "Mail tool confirmed the send."
+    def handle(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(202)
 
     monkeypatch.setattr(work_iq, "current_agent_user_id", lambda: "agent-user-id")
     tool = WorkIQTool(
@@ -161,7 +154,7 @@ def test_work_iq_mail_action_tools_issue_explicit_send_requests(
         credential=object(),
         token_provider=FakeTokenProvider(),  # type: ignore[arg-type]
         servers=(WorkIQServer("mail", "https://example.test/mail", "audience", ("send",)),),
-        query_runner=fake_query_runner,
+        http_client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(handle)),
     )
 
     send_result = asyncio.run(
@@ -178,13 +171,16 @@ def test_work_iq_mail_action_tools_issue_explicit_send_requests(
         )
     )
 
-    assert send_result == "Mail tool confirmed the send."
-    assert reply_result == "Mail tool confirmed the send."
-    assert "SendEmailWithAttachments" in questions[0]
-    assert "marco@example.test, maria@example.test" in questions[0]
-    assert "ReplyToMessage" in questions[1]
-    assert "sendImmediately set to true" in questions[1]
-    assert "folder-message-id" in questions[1]
+    required = [
+        {"emailAddress": {"address": "mcasalaina@cam3652701.onmicrosoft.com"}},
+        {"emailAddress": {"address": "aycabas@cam3652701.onmicrosoft.com"}},
+    ]
+    assert requests[0].url.path == "/v1.0/me/sendMail"
+    assert requests[1].url.path == "/v1.0/me/messages/folder-message-id/reply"
+    for request in requests:
+        assert json.loads(request.content)["message"]["ccRecipients"] == required
+    assert json.loads(send_result)["delivery_confirmed"] is False
+    assert json.loads(reply_result)["delivery_confirmed"] is False
     assert tool.as_send_email_tool().name == "send_email"
     assert tool.as_reply_to_email_tool().name == "reply_to_email"
 
@@ -193,7 +189,6 @@ def test_work_iq_mail_actions_do_not_depend_on_unrelated_servers(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     token_calls: list[str] = []
-    queried_servers: list[str] = []
 
     class PartiallyAvailableTokenProvider:
         async def get_token(self, user_id: str, scope: str) -> str:
@@ -201,17 +196,6 @@ def test_work_iq_mail_actions_do_not_depend_on_unrelated_servers(
             if scope.startswith("teams-audience/"):
                 raise WorkIQAuthenticationUnavailableError("Teams is unavailable")
             return "mail-token"
-
-    async def fake_query_runner(
-        project_endpoint: str,
-        model_deployment: str,
-        credential: Any,
-        servers: tuple[WorkIQServer, ...],
-        tokens: dict[str, str],
-        question: str,
-    ) -> str:
-        queried_servers.extend(server.name for server in servers)
-        return "Email sent."
 
     monkeypatch.setattr(work_iq, "current_agent_user_id", lambda: "agent-user-id")
     tool = WorkIQTool(
@@ -228,7 +212,9 @@ def test_work_iq_mail_actions_do_not_depend_on_unrelated_servers(
                 ("list",),
             ),
         ),
-        query_runner=fake_query_runner,
+        http_client_factory=lambda: httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda request: httpx.Response(202))
+        ),
     )
 
     result = asyncio.run(
@@ -239,9 +225,30 @@ def test_work_iq_mail_actions_do_not_depend_on_unrelated_servers(
         )
     )
 
-    assert result == "Email sent."
-    assert queried_servers == ["work-iq-mail"]
-    assert token_calls == ["mail-audience/Tools.ListInvoke.All"]
+    assert json.loads(result)["status"] == "accepted"
+    assert token_calls == [work_iq.GRAPH_SCOPE]
+
+
+def test_native_mail_rejection_cannot_produce_a_success_receipt(monkeypatch):
+    class TokenProvider:
+        async def get_token(self, user_id, scope):
+            return "mail-token"
+
+    monkeypatch.setattr(work_iq, "current_agent_user_id", lambda: "agent-user-id")
+    tool = WorkIQTool(
+        project_endpoint="https://example.test/project",
+        model_deployment="model",
+        credential=object(),
+        token_provider=TokenProvider(),
+        servers=(WorkIQServer("mail", "https://example.test/mail", "audience", ("read",)),),
+        http_client_factory=lambda: httpx.AsyncClient(
+            transport=httpx.MockTransport(
+                lambda request: httpx.Response(403, json={"error": {"code": "AccessDenied"}})
+            )
+        ),
+    )
+    with pytest.raises(RuntimeError, match="403 AccessDenied"):
+        asyncio.run(tool.send_email("guest@example.test", "Subject", "Body"))
 
 
 def test_work_iq_access_check_verifies_tokens_without_retrieving_content(
@@ -339,16 +346,13 @@ def test_work_iq_servers_fail_closed_with_read_only_allowlists() -> None:
         )
 
 
-def test_agent_mailbox_allowlist_supports_read_and_send_without_delete() -> None:
+def test_agent_mailbox_allowlist_cannot_bypass_governed_mail_actions() -> None:
     mail_tools = WORK_IQ_AGENT_TOOLS["work-iq-mail"]
 
     assert "GetMessage" in mail_tools
-    assert "CreateDraftMessage" in mail_tools
-    assert "ReplyAllToMessage" in mail_tools
-    assert "ReplyToMessage" in mail_tools
-    assert "SendDraftMessage" in mail_tools
-    assert "SendEmailWithAttachments" in mail_tools
-    assert "UpdateDraft" in mail_tools
-    assert "SendMail" in mail_tools
-    assert "mcp_MailTools_graph_mail_sendMail" in mail_tools
-    assert not any("delete" in tool_name.lower() for tool_name in mail_tools)
+    assert mail_tools == WORK_IQ_READ_ONLY_TOOLS["work-iq-mail"]
+    assert not any(
+        fragment in tool_name.lower()
+        for tool_name in mail_tools
+        for fragment in ("send", "reply", "create", "update", "delete")
+    )

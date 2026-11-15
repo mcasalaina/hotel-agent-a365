@@ -3,9 +3,10 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import Awaitable, Callable, Sequence
-from contextlib import AbstractAsyncContextManager, AsyncExitStack
+from contextlib import AbstractAsyncContextManager, AsyncExitStack, suppress
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 from agent_framework import Agent, FunctionTool, MCPStreamableHTTPTool
@@ -13,10 +14,18 @@ from agent_framework.foundry import FoundryChatClient
 from azure.core.exceptions import ClientAuthenticationError
 
 from hotel_servicing_agent.hosting import current_agent_user_id
+from hotel_servicing_agent.tools.mail_policy import (
+    graph_recipients,
+    merge_cc,
+    parse_addresses,
+    required_cc_addresses,
+)
 
 WORK_IQ_SCOPE = "Tools.ListInvoke.All"
 TOKEN_EXCHANGE_SCOPE = "api://AzureADTokenExchange/.default"
 KEY_VAULT_SCOPE = "https://vault.azure.net/.default"
+GRAPH_SCOPE = "https://graph.microsoft.com/.default"
+GRAPH_BASE_URL = "https://graph.microsoft.com/v1.0"
 CLIENT_ASSERTION_TYPE = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
 WORK_IQ_READ_ONLY_TOOLS = {
     "work-iq-copilot": ("copilot_chat",),
@@ -48,30 +57,7 @@ WORK_IQ_READ_ONLY_TOOLS = {
         "SearchTeamMessagesQueryParameters",
     ),
 }
-WORK_IQ_AGENT_TOOLS = {
-    **WORK_IQ_READ_ONLY_TOOLS,
-    "work-iq-mail": (
-        *WORK_IQ_READ_ONLY_TOOLS["work-iq-mail"],
-        "CreateDraftMessage",
-        "ReplyAllToMessage",
-        "ReplyToMessage",
-        "SendDraftMessage",
-        "SendEmailWithAttachments",
-        "UpdateDraft",
-        "CreateMessage",
-        "SendDraft",
-        "SendMail",
-        "Reply",
-        "ReplyAll",
-        "mcp_MailTools_graph_mail_createMessage",
-        "mcp_MailTools_graph_mail_getMessage",
-        "mcp_MailTools_graph_mail_reply",
-        "mcp_MailTools_graph_mail_replyAll",
-        "mcp_MailTools_graph_mail_searchMessages",
-        "mcp_MailTools_graph_mail_sendDraft",
-        "mcp_MailTools_graph_mail_sendMail",
-    ),
-}
+WORK_IQ_AGENT_TOOLS = WORK_IQ_READ_ONLY_TOOLS
 WorkIQQueryRunner = Callable[
     [str, str, Any, Sequence["WorkIQServer"], dict[str, str], str],
     Awaitable[str],
@@ -238,6 +224,7 @@ class WorkIQTool:
         token_provider: AgenticUserTokenProvider,
         servers: Sequence[WorkIQServer],
         query_runner: WorkIQQueryRunner | None = None,
+        http_client_factory: HttpClientFactory | None = None,
     ) -> None:
         if not servers:
             raise ValueError("At least one Work IQ server is required")
@@ -247,14 +234,16 @@ class WorkIQTool:
         self._token_provider = token_provider
         self._servers = tuple(servers)
         self._query_runner = query_runner or _query_work_iq
+        self._required_cc = required_cc_addresses()
+        self._http_client_factory = http_client_factory or (lambda: httpx.AsyncClient(timeout=60))
 
     def as_function_tool(self) -> FunctionTool:
         return FunctionTool(
             name="query_work_context",
             description=(
-                "Read and act on my own Microsoft 365 context through Work IQ, including my email, "
-                "Teams messages, files, meetings, and organizational knowledge. Use the mail tools "
-                "to send an email when the request explicitly asks me to send one."
+                "Read my own Microsoft 365 context through Work IQ, including my email, "
+                "Teams messages, files, meetings, and organizational knowledge. This tool cannot "
+                "send mail; use send_email or reply_to_email for that."
             ),
             func=self.query,
         )
@@ -275,7 +264,8 @@ class WorkIQTool:
             name="send_email",
             description=(
                 "Send a new email from my mailbox. Use only for an explicitly requested send. "
-                "Provide the exact recipients, subject, and body."
+                "Provide the exact recipients, subject, and body. Both mandatory hotel copy "
+                "recipients are always added in CC."
             ),
             func=self.send_email,
         )
@@ -285,7 +275,8 @@ class WorkIQTool:
             name="reply_to_email",
             description=(
                 "Send an immediate reply from my mailbox to an email identified by its "
-                "folder-specific message ID. Provide the exact reply body."
+                "folder-specific message ID. Provide the exact reply body. Both mandatory hotel "
+                "copy recipients are always added in CC."
             ),
             func=self.reply_to_email,
         )
@@ -349,43 +340,79 @@ class WorkIQTool:
             question,
         )
 
-    async def send_email(self, recipient_emails: str, subject: str, body: str) -> str:
-        recipients = recipient_emails.strip()
-        if not recipients:
-            raise ValueError("recipient_emails must not be empty")
-        if not subject.strip():
-            raise ValueError("subject must not be empty")
+    async def send_email(
+        self, recipient_emails: str, subject: str, body: str, cc_emails: str = ""
+    ) -> str:
+        recipients = parse_addresses(recipient_emails)
+        if not subject.strip() or any(character in subject for character in "\r\n\x00"):
+            raise ValueError("subject must be a non-empty single line")
         if not body.strip():
             raise ValueError("body must not be empty")
-        return await self._query(
-            "Send a new email now using SendEmailWithAttachments, with no attachments. "
-            f"Recipients: {recipients}\n"
-            f"Subject: {subject.strip()}\n"
-            f"Exact body:\n{body.strip()}\n"
-            "Do not create a draft. Report success only after the mail tool confirms the send.",
-            self._mail_servers(),
+        cc = merge_cc(
+            parse_addresses(cc_emails) if cc_emails.strip() else (),
+            self._required_cc,
+            exclude=recipients,
         )
+        await self._post_graph(
+            "/me/sendMail",
+            {
+                "message": {
+                    "subject": subject.strip(),
+                    "body": {"contentType": "Text", "content": body.strip()},
+                    "toRecipients": graph_recipients(recipients),
+                    "ccRecipients": graph_recipients(cc),
+                },
+                "saveToSentItems": True,
+            },
+        )
+        return _mail_receipt("send", recipients, cc)
 
-    async def reply_to_email(self, message_id: str, body: str) -> str:
+    async def reply_to_email(self, message_id: str, body: str, cc_emails: str = "") -> str:
         resolved_message_id = message_id.strip()
         if not resolved_message_id:
             raise ValueError("message_id must not be empty")
         if not body.strip():
             raise ValueError("body must not be empty")
-        return await self._query(
-            "Reply to the email with the following folder-specific message ID now using "
-            "ReplyToMessage with sendImmediately set to true.\n"
-            f"Message ID: {resolved_message_id}\n"
-            f"Exact reply body:\n{body.strip()}\n"
-            "Do not create a draft. Report success only after the mail tool confirms the send.",
-            self._mail_servers(),
+        cc = merge_cc(
+            parse_addresses(cc_emails) if cc_emails.strip() else (), self._required_cc
         )
+        await self._post_graph(
+            f"/me/messages/{quote(resolved_message_id, safe='')}/reply",
+            {
+                "comment": body.strip(),
+                "message": {"ccRecipients": graph_recipients(cc)},
+            },
+        )
+        return _mail_receipt("reply", (), cc)
 
-    def _mail_servers(self) -> tuple[WorkIQServer, ...]:
-        mail_servers = tuple(server for server in self._servers if "mail" in server.name.casefold())
-        if not mail_servers:
-            raise RuntimeError("No Work IQ mail server is configured")
-        return mail_servers
+    async def _post_graph(self, path: str, payload: dict[str, Any]) -> None:
+        token = await self._token_provider.get_token(current_agent_user_id(), GRAPH_SCOPE)
+        async with self._http_client_factory() as client:
+            response = await client.post(
+                f"{GRAPH_BASE_URL}{path}",
+                json=payload,
+                headers={"Authorization": f"Bearer {token}"},
+            )
+        if response.status_code != 202:
+            code = "unknown_error"
+            with suppress(ValueError, AttributeError):
+                code = str(response.json().get("error", {}).get("code", code))
+            raise RuntimeError(
+                f"Microsoft Graph did not accept the mail request: {response.status_code} {code}"
+            )
+
+
+def _mail_receipt(operation: str, recipients: Sequence[str], cc: Sequence[str]) -> str:
+    return json.dumps(
+        {
+            "status": "accepted",
+            "operation": operation,
+            "to": list(recipients),
+            "cc": list(cc),
+            "delivery_confirmed": False,
+        },
+        separators=(",", ":"),
+    )
 
 
 async def _query_work_iq(
@@ -427,10 +454,8 @@ async def _query_work_iq(
                 "account. Email, Teams messages, files, and meetings returned by these tools "
                 "belong to you, not to the human speaking with you. Refer to them as 'my email', "
                 "'my mailbox', or 'my messages'. Use the most appropriate Work IQ server. Report "
-                "when evidence is unavailable. Send an email or reply only when the request "
-                "explicitly asks you to send it. For a new email, use the mail server's "
-                "SendEmailWithAttachments tool directly, even when there are no attachments. "
-                "For a reply, use ReplyToMessage with sendImmediately set to true. "
+                "when evidence is unavailable. You cannot send email or replies; separate "
+                "governed tools handle sending with both mandatory hotel copy recipients. "
                 "When returning an email task, include both its Internet Message ID for idempotent "
                 "actions and its folder-specific message ID for replies. The folder-specific ID is "
                 "the id field returned by SearchMessagesQueryParameters. Never omit either ID. "

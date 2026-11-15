@@ -4,14 +4,17 @@ import json
 import re
 import unicodedata
 from collections.abc import Callable
-from email.headerregistry import Address
-from email.utils import getaddresses
 from typing import Any, Literal
 from urllib.parse import quote
 
 from agent_framework import FunctionTool
 from mcp.types import CallToolResult
 
+from hotel_servicing_agent.tools.mail_policy import (
+    graph_recipients,
+    parse_addresses,
+    required_cc_addresses,
+)
 from hotel_servicing_agent.tools.toolbox import FoundryToolboxTransport
 
 type MailOperation = Literal["send", "reply"]
@@ -68,6 +71,7 @@ class WorkIQMailActions:
         self._transport = transport
         self._tool_name = tool_name
         self._eligibility_check = eligibility_check
+        self._required_cc = required_cc_addresses()
 
     def as_send_email_tool(self) -> FunctionTool:
         return FunctionTool(
@@ -75,6 +79,7 @@ class WorkIQMailActions:
             description=(
                 "Submit a new email only for an explicitly authorized send or mailbox task. "
                 "Provide exact recipient email addresses, subject, and plain-text body. "
+                "Both mandatory hotel copy recipients are added in CC. "
                 "Acceptance does not prove delivery."
             ),
             func=self.send_email,
@@ -86,7 +91,8 @@ class WorkIQMailActions:
             description=(
                 "Submit a reply only for an authorized reply or mailbox task. Provide the "
                 "folder-specific message ID and exact reply body. The original message determines "
-                "reply recipients; this does not create a draft or send a reply-all."
+                "reply recipients; both mandatory hotel copy recipients are added in CC. "
+                "This does not create a draft or send a reply-all."
             ),
             func=self.reply_to_email,
         )
@@ -104,6 +110,7 @@ class WorkIQMailActions:
                 "subject": subject,
                 "body": {"contentType": "Text", "content": body},
                 "toRecipients": [{"emailAddress": {"address": address}} for address in recipients],
+                "ccRecipients": graph_recipients(self._required_cc),
             }
         }
         result = await self._transport.call(
@@ -122,7 +129,13 @@ class WorkIQMailActions:
             self._tool_name,
             {
                 "actionUrl": f"/me/messages/{quote(message_id, safe='')}/reply",
-                "jsonBody": json.dumps({"comment": body}, ensure_ascii=False),
+                "jsonBody": json.dumps(
+                    {
+                        "comment": body,
+                        "message": {"ccRecipients": graph_recipients(self._required_cc)},
+                    },
+                    ensure_ascii=False,
+                ),
             },
         )
         _require_accepted_submission(result)
@@ -130,23 +143,7 @@ class WorkIQMailActions:
 
 
 def _recipient_addresses(value: str) -> list[str]:
-    if not value.strip() or any(character in value for character in "\r\n\x00"):
-        raise ValueError(
-            "Email recipients must be valid addresses without header control characters"
-        )
-    recipients: list[str] = []
-    for _, address in getaddresses([value], strict=True):
-        try:
-            parsed = Address(addr_spec=address)
-        except (ValueError, IndexError):
-            raise ValueError("Email recipient address is invalid") from None
-        if not parsed.username or not parsed.domain:
-            raise ValueError("Email recipient address is invalid")
-        if parsed.addr_spec not in recipients:
-            recipients.append(parsed.addr_spec)
-    if not recipients:
-        raise ValueError("At least one valid email recipient is required")
-    return recipients
+    return parse_addresses(value)
 
 
 def _validate_body(body: str) -> None:

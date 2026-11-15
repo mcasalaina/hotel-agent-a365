@@ -15,6 +15,13 @@ exact message references; the bridge alone delivers the reply. A missing
 agent-user authorization exchange fails closed rather than silently invoking
 Foundry as the bridge's managed identity.
 
+Outbound mail always copies both `mcasalaina@cam3652701.onmicrosoft.com` and
+`aycabas@cam3652701.onmicrosoft.com`. `HOTEL_MAIL_CC` may add recipients but cannot
+remove those mandatory copies. Notification replies preserve the original CCs and
+use an explicit Graph reply because the SDK's `EmailResponse` cannot carry recipients.
+The hosted agent's mail tools enforce the same policy outside the model; the
+Work IQ specialist remains read-only. Failed submissions must not be reported as delivered.
+
 Run the targeted regression checks with
 `python -m pytest tests/unit/test_bridge_readiness.py`.
 

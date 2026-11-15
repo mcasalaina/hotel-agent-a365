@@ -5,6 +5,7 @@ import json
 from typing import Any
 
 import pytest
+from hotel_servicing_agent.tools.mail_policy import DEFAULT_REQUIRED_CC, graph_recipients
 from hotel_servicing_agent.tools.work_iq_mail import WorkIQMailActions, require_mail_action_intent
 from mcp.types import CallToolResult, TextContent
 
@@ -47,7 +48,8 @@ def test_send_uses_only_exact_sendmail_path_body_and_recipients() -> None:
         {"emailAddress": {"address": "guest@example.test"}},
         {"emailAddress": {"address": "other@example.test"}},
     ]
-    assert set(payload["message"]) == {"subject", "body", "toRecipients"}
+    assert payload["message"]["ccRecipients"] == graph_recipients(DEFAULT_REQUIRED_CC)
+    assert set(payload["message"]) == {"subject", "body", "toRecipients", "ccRecipients"}
     assert receipt["submission_accepted"] is True
     assert receipt["delivery_confirmed"] is False
     assert actions.as_send_email_tool().name == "send_email"
@@ -60,7 +62,10 @@ def test_reply_encodes_opaque_id_and_does_not_override_recipients() -> None:
     receipt = json.loads(asyncio.run(actions.reply_to_email("AAMk/a+b=", body)))
     _, arguments = transport.calls[0]
     assert arguments["actionUrl"] == "/me/messages/AAMk%2Fa%2Bb%3D/reply"
-    assert json.loads(arguments["jsonBody"]) == {"comment": body}
+    assert json.loads(arguments["jsonBody"]) == {
+        "comment": body,
+        "message": {"ccRecipients": graph_recipients(DEFAULT_REQUIRED_CC)},
+    }
     assert receipt["operation"] == "reply"
     assert actions.as_reply_to_email_tool().name == "reply_to_email"
 
