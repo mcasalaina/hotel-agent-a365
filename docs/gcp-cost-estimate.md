@@ -91,7 +91,7 @@ case, and Hydrogen tokens at HIGH thinking, always-on runtime and a warm Cloud R
 high case. Thinking is the main model-cost lever. The assumed output split is about 1,000 response
 and tool-call tokens plus 1,000 thinking tokens per turn at LOW, and 1,200 plus 3,800 at the HIGH
 default. Leaving Hydrogen on HIGH at expected volume would raise the servicing line from $45.00 to
-about $72.00 (1,500 turns at 10k/4.4k). Agent
+about $78.75 (1,500 turns at 10k/5k). Agent
 Search, which replaces an always-on Azure AI Search S1 service, stays inside its free tier at 95
 documents.
 
