@@ -1,15 +1,25 @@
-# Hotel data estate on Google Cloud: monthly and three-month cost estimate
+# Hotel estate on Google Cloud: monthly and three-month cost estimate
 
 This estimates what the like-for-like Google Cloud design in
-[gcp-like-for-like-migration.md](gcp-like-for-like-migration.md) would cost at list price. Nothing was
-provisioned. Prices are USD list prices read from Google's public pricing pages on **2026-12-15**.
-The Cloud Billing Catalog API was not used because it needs a project and an API key.
+[gcp-like-for-like-migration.md](gcp-like-for-like-migration.md) would cost at list price. It covers
+both halves of this repo:
+
+- **Data estate:** the Fabric elements (lakehouses, semantic model, report, data agent,
+  notebooks).
+- **Agent estate:** the Microsoft Foundry and Agent 365 elements. These are the hosted agent with
+  its own identity, Foundry IQ, Work IQ, Web IQ, Voice Live, the toolbox, evaluations and the
+  supporting Azure resources. On Google, the agent becomes a Gemini Enterprise agent with its own
+  identity.
+
+Nothing was provisioned. Prices are USD list prices read from Google's public pricing pages on
+**2026-12-15**. The Cloud Billing Catalog API was not used because it needs a project and an API
+key.
 
 **Region:** `us-east4` (Northern Virginia), the closest Google region to Azure East US 2. Where a
 service has no regional price, the global price is used and marked.
 
 **Window:** the three months are assumed to be **January to March 2027**, after the build. This
-matters because two promotions end at the turn of the year (section 4).
+matters because several promotions end at the turn of the year (section 5).
 
 ## 1. Usage assumptions
 
@@ -20,15 +30,21 @@ matters because two promotions end at the turn of the year (section 4).
 | A3 | Nightly refresh: aggregates, validation and forecast retrain (30 runs a month) | Brief; Fabric `HotelAggregateRefresh` |
 | A4 | Data agent: 300 questions a month expected (100 low, 1,000 high); 20,000 input and 2,000 output data tokens per question expected (15k/1.5k low, 40k/4k high) | Estimate. Schema, instructions and verified queries dominate input tokens |
 | A5 | Queries scan about 0.2 TiB a month expected (0.05 low, 3 high), mostly the 10 MB-per-table minimum | Estimate from table sizes |
-| A6 | Servicing agent: 300 conversations x 5 turns x 10,000 input / 1,000 output tokens on a Gemini Flash-class model expected; high case uses Claude Sonnet 5.5 at 1,000 x 6 turns x 12k/1.2k | Estimate |
-| A7 | Agent Runtime active 40 hours a month expected at 1 vCPU / 2 GiB (idle between turns is not billed); high case runs all month | Estimate |
-| A8 | Voice: 60 minutes of Live API audio a month expected (15 low, 600 high), about 32 audio tokens per second each way | Estimate; token rate not confirmed in the pricing page |
+| A6 | Servicing agent: 1,500 model turns a month expected (300 conversations x 5 turns) at 10,000 input / 1,000 output tokens on Gemini 3.8 Flash, the closest match to the repo's `gpt-5.4-mini`. Low: 400 turns at 8k/800. High: 6,000 turns at 12k/1.2k on Claude Sonnet 5.5 | Estimate; model from `infra/foundry-project.bicep` |
+| A7 | Agent Runtime active 40 hours a month expected (10 low) at 1 vCPU / 2 GiB; idle time between turns is not billed. High runs all month | Estimate |
+| A8 | Voice: 60 minutes of Live API audio a month expected (15 low, 600 high), 25 audio tokens per second, each minute billed as input and output | [Gemini 3.8 Live](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-3-8-live) |
 | A9 | BigQuery on-demand for queries (no reservation) in low and expected cases. High case adds an Enterprise autoscaling reservation, 50 slots for 20 hours, in case agent-generated GQL needs one (doc conflict, see migration doc 4.4) | Docs |
 | A10 | No paid support plan, no committed-use discounts, no network egress beyond free tiers | Assumption |
 | A11 | Data is regenerated from the deterministic generator and loaded from Cloud Storage. One-time movement cost is effectively $0 (Storage Transfer Service has no service charge; 170 MB of Azure egress is inside Azure's free monthly allowance) | [STS pricing](https://cloud.google.com/storage-transfer/pricing) |
 | A12 | Looker list price is not published. The Looker line is a **planning assumption** of $3,000–$5,000 a month on an annual contract. Replace it with a quote | [Looker pricing](https://cloud.google.com/looker/pricing) says "call sales" |
+| A13 | **Agent identity.** The repo's agent has its own Agent 365 agent user: an Entra agent ID, a mailbox and a Teams presence. On Google, the ADK agent runs on Agent Runtime with its own SPIFFE-based Agent Identity (an IAM principal). It is registered in Agent Registry and published to Gemini Enterprise. Agent Identity has no published price and is assumed $0. The agent is assumed not to consume a Gemini Enterprise seat (not verified) | [Agent identity](https://docs.cloud.google.com/gemini/platform/scale/runtime/agent-identity), [Agent Registry pricing](https://docs.cloud.google.com/agent-registry/pricing) |
+| A14 | **Agent mailbox and chat presence.** Google's Outlook, Teams and Google Chat connectors act with the *authorizing user's* delegated permissions, not as the agent. For the agent to send mail and appear in chat as itself, it gets one Google Workspace account. Expected: Business Starter, flexible plan. High: Business Standard, flexible plan | [Workspace pricing](https://workspace.google.com/pricing.html), [Chat connector](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/gchat) |
+| A15 | **Work IQ.** Reading Microsoft 365 mail, Teams and files uses the Gemini Enterprise Microsoft 365 connectors. A demo mailbox fits inside the indexing storage included with the seats ($5/GiB-month PAYG beyond it). Microsoft 365 licenses stay on the Microsoft bill and are not counted here | [PAYG and quotas](https://docs.cloud.google.com/gemini/enterprise/docs/quotas-and-pay-as-you-go-usage), [Outlook connector](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/ms-outlook) |
+| A16 | **Web IQ** is restricted to weather in this repo ([webiq-toolbox.md](webiq-toolbox.md)), so its equivalent is the Google Maps Platform Weather API: 10,000 free calls a month, then $0.15 per 1,000. Grounding with Google Search (5,000 free queries a month) is the general alternative | [Maps pricing](https://developers.google.com/maps/billing-and-pricing/pricing) |
+| A17 | **Evaluations.** Each run covers the 20 classic interactions on 13 metrics, the rubric cases and an ASSERT pass: about 180 captured agent turns and 530 judge calls (4,000 in / 300 out) on Gemini 3.8 Flash. Runs a month: 4 expected, 1 low, 12 high (high uses Claude Sonnet 5.5 for the agent) | `docs/hotel-classic-evals.md`, `docs/assert-evaluation.md`; estimate |
+| A18 | **Networking.** The repo uses a VNet, a private endpoint and private DNS for the Agent 365 bridge. Expected: one Private Service Connect endpoint and one Cloud DNS zone. Low: public endpoints only. High: two endpoints plus Cloud NAT. The always-on Agent 365 bridge has no Google equivalent, because Gemini Enterprise calls Agent Runtime directly. The high case still keeps one warm Cloud Run instance | `infra/agent365-private-network.bicep`, `infra/agent365-bridge.bicep` |
 
-## 2. Line items (per month)
+## 2. Data estate line items (per month)
 
 | Line item | Unit price (us-east4 unless noted) | Quantity assumed | Low | Expected | High | Source |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -44,80 +60,126 @@ matters because two promotions end at the turn of the year (section 4).
 | BigQuery Studio notebook runtime | $0.181124/hour default runtime | 4 / 10 / 40 hours | 0.72 | 1.81 | 7.24 | [BigQuery pricing](https://cloud.google.com/bigquery/pricing) |
 | Serverless for Apache Spark (high only, if PySpark is kept) | $0.067572/DCU-hour standard; 12 DCU minimum while running | 30 x 20 min + 20 x 5 min | 0.00 | 0.00 | 9.46 | [Spark pricing](https://cloud.google.com/products/managed-service-for-apache-spark/pricing) |
 | Data Cloud agent tokens (data agent) | $3 per 1M input, $20 per 1M output data tokens | A4 | 7.50 | 30.00 | 200.00 | [Data agents pricing](https://cloud.google.com/products/data-agents/pricing) |
+| **Data estate subtotal** | | | **8.99** | **36.85** | **328.43** | |
+
+## 3. Agent estate line items: Foundry and Agent 365 equivalents (per month)
+
+| Repo element (Azure) | Google Cloud line item | Unit price | Quantity assumed | Low | Expected | High | Source |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- |
+| Foundry hosted agent | Agent Runtime | $0.085/vCPU-hour, $0.009/GiB-hour (no region split shown) | A7 | 1.03 | 4.12 | 75.19 | [Agent Platform pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) |
+| Agent 365 agent identity and blueprint | Agent Identity, Agent Registry, Agent Gateway | Identity: not published (A13). Registry: $0 to register and discover. Gateway: $0.085 per 15,000 calls | High: 6,000 gateway calls | 0.00 | 0.00 | 0.03 | [Registry pricing](https://docs.cloud.google.com/agent-registry/pricing), [Agent Platform pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) |
+| `gpt-5.4-mini` deployment | Model tokens | Gemini 3.8 Flash $1.50/$7.50 per 1M (global, from 2027-01-01); Claude Sonnet 5.5 $2/$10 per 1M (global) | A6 | 7.20 | 33.75 | 216.00 | [Model Garden](https://cloud.google.com/model-garden/pricing), [partner models](https://cloud.google.com/model-garden/partner-models/pricing) |
+| Hosted agent conversation state | Sessions and Memory Bank | $0.30/GiB-month; $0.085 per 3M reads and per 1M writes; memory generation billed as model tokens | Memory generation for 300 conversations at 5k/500 tokens (high 1,000 at 8k/800 on Sonnet) | 0.10 | 3.42 | 24.50 | [Agent Platform pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) |
+| Foundry IQ (AI Search S1, semantic ranker, `text-embedding-3-small`) | Agent Search data store with metadata filters; embeddings included | $1.50/1,000 Standard queries; $4/1,000 advanced answers; 10,000 queries and 10 GiB index free per month | Expected: about 1,500 retrievals. High adds 3,000 advanced answers | 0.00 | 0.00 | 24.00 | [Agent Search pricing](https://cloud.google.com/generative-ai-app-builder/pricing) |
+| Web IQ (weather only) | Maps Platform Weather API | 10,000 free calls a month, then $0.15 per 1,000 | Under 1,000 calls | 0.00 | 0.00 | 0.00 | [Maps pricing](https://developers.google.com/maps/billing-and-pricing/pricing) |
+| Voice Live | Gemini Live API audio | $3 input, $12 output per 1M audio tokens (non-global) | A8 | 0.34 | 1.35 | 13.50 | [Model Garden](https://cloud.google.com/model-garden/pricing) |
+| Azure AI content safety (built into the model deployment) | Model Armor | $0.10 per 1M tokens; first 2M free | Prompts and responses only: 2.25M tokens expected, 12M high | 0.00 | 0.03 | 1.00 | [Model Armor](https://cloud.google.com/security/products/model-armor) |
+| Foundry evaluations, ASSERT, classic evals | Gen AI evaluation service (judge tokens) plus captured agent turns | Judge-model token prices; $8.42 per run expected | A17 | 8.42 | 33.69 | 130.23 | [Agent Platform pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) |
+| Container Apps (voice web proxy, Agent 365 bridge), ASSERT job | Cloud Run services and jobs (voice proxy, MCP Toolbox, four write actions, ASSERT job) | $0.000024/vCPU-s, $0.0000025/GiB-s, $0.40/1M requests; instance-based $0.000018/vCPU-s, $0.000002/GiB-s; monthly free tiers | Expected inside free tiers. High: one always-on 1 vCPU / 2 GiB instance | 0.00 | 0.00 | 52.60 | [Cloud Run pricing](https://cloud.google.com/run/pricing) |
+| Container Registry | Artifact Registry | ~$0.10/GiB-month; 0.5 GiB free | 3 images, about 3 GiB | 0.05 | 0.25 | 1.00 | [Artifact Registry pricing](https://cloud.google.com/artifact-registry/pricing) |
+| VNet, private endpoint, private DNS | Private Service Connect, Cloud DNS, Cloud NAT | PSC $0.01/hour; DNS ~$0.20/zone-month; NAT $0.0014/VM-hour (cap $0.044/hour) + $0.045/GiB | A18 | 0.00 | 7.50 | 19.80 | [VPC pricing](https://cloud.google.com/vpc/network-pricing), [DNS](https://cloud.google.com/dns/pricing), [NAT](https://cloud.google.com/nat/pricing) |
+| Application Insights, Key Vault | Cloud Trace, Logging, Monitoring, Secret Manager | 2.5M spans, 50 GiB logs and 6 secret versions free; then $0.20/1M spans, $0.50/GiB | Inside free tiers expected | 0.00 | 0.00 | 5.00 | [Observability](https://cloud.google.com/products/observability/pricing), [Secret Manager](https://cloud.google.com/secret-manager/pricing) |
+| Entra sign-in for users and the voice web app | Workforce Identity Federation; the voice proxy keeps validating Entra tokens | $0 | — | 0.00 | 0.00 | 0.00 | [WIF](https://docs.cloud.google.com/iam/docs/configuring-workforce-identity-federation) |
+| Agent user's Exchange mailbox and Teams presence | Google Workspace account for the agent (A14) | Business Starter $8.40 flexible ($7 annual); Business Standard $16.80 flexible | 1 account | 0.00 | 8.40 | 16.80 | [Workspace pricing](https://workspace.google.com/pricing.html) |
+| Work IQ | Gemini Enterprise Microsoft 365 connectors (A15) | Included indexing storage; $5/GiB-month PAYG beyond it | Demo mailbox inside the allowance | 0.00 | 0.00 | 0.00 | [PAYG and quotas](https://docs.cloud.google.com/gemini/enterprise/docs/quotas-and-pay-as-you-go-usage) |
+| Foundry toolbox (MCP) | ADK `MCPToolset`, MCP Toolbox for Databases on Cloud Run (priced above) | No separate charge | — | 0.00 | 0.00 | 0.00 | [Toolbox](https://docs.cloud.google.com/bigquery/docs/pre-built-tools-with-mcp-toolbox) |
+| Bot Service F0, Teams channel | No equivalent; Gemini Enterprise is the channel | — | — | 0.00 | 0.00 | 0.00 | — |
+| **Agent estate subtotal** | | | | **17.14** | **92.51** | **579.65** | |
+
+What drives the agent estate: evaluation runs ($33.69) and model tokens ($33.75) in the expected
+case, and always-on runtime, Sonnet tokens and a warm Cloud Run instance in the high case. Agent
+Search, which replaces an always-on Azure AI Search S1 service, stays inside its free tier at 95
+documents.
+
+## 4. Seats, reports and totals
+
+| Line item | Unit price | Quantity | Low | Expected | High | Source |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| Gemini Enterprise seats | Enterprise from $30/seat-month; Team Standard from $20; Team Premium from $100; PAYG $0 seat fee plus usage | 5 seats (low: trial or PAYG; high: Team Premium) | 0.00 | 150.00 | 500.00 | [Gemini for business](https://cloud.google.com/gemini) |
 | Data Studio Pro (Option A report) | $9/user/project/month | 5 users, 1 project | 0.00 | 45.00 | 45.00 | [Data Studio](https://cloud.google.com/data-studio) |
-| **Data estate subtotal (Option A)** | | | **8.99** | **81.85** | **373.43** | |
-| Agent Runtime | $0.085/vCPU-hour, $0.009/GiB-hour (no region split shown) | A7 | 1.03 | 4.12 | 75.19 | [Agent Platform pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) |
-| Model tokens, servicing agent | Gemini 3.8 Flash $1.50/$7.50 per 1M (global, from 2027-01-01); Claude Sonnet 5.5 $2/$10 per 1M (regional) | A6 | 7.20 | 33.75 | 216.00 | [Model Garden](https://cloud.google.com/model-garden/pricing), [partner models](https://cloud.google.com/model-garden/partner-models/pricing) |
-| Gemini Live API audio | $3 per 1M input, $12 per 1M output audio tokens (non-global) | A8 | 0.43 | 1.73 | 17.28 | [Model Garden](https://cloud.google.com/model-garden/pricing) |
-| Grounding with Google Search | 5,000 queries/month free, then $14/1,000 | < 5,000 | 0.00 | 0.00 | 0.00 | same |
-| Agent Search (95 documents) | $1.50 Standard / $4 Enterprise per 1,000 queries, +$4/1,000 for advanced generative answers; 10,000 queries/month and 10 GiB index free | < 10,000 queries; high adds 3,000 with generative answers | 0.00 | 0.00 | 24.00 | [Agent Search pricing](https://cloud.google.com/generative-ai-app-builder/pricing) |
-| Cloud Run (web and voice proxy, MCP Toolbox) | $0.000024/vCPU-s, $0.0000025/GiB-s, $0.40/1M requests; 180k vCPU-s, 360k GiB-s, 2M requests free | Inside free tier; high keeps one warm instance | 0.00 | 0.00 | 15.00 | [Cloud Run pricing](https://cloud.google.com/run/pricing) |
-| Logging, Monitoring, Secret Manager | 50 GiB logs, 150 MiB metrics, 6 secret versions free | Inside free tiers | 0.00 | 0.00 | 5.00 | [Observability](https://cloud.google.com/products/observability/pricing), [Secret Manager](https://cloud.google.com/secret-manager/pricing) |
-| Workforce Identity Federation (Entra ID) | No charge | — | 0.00 | 0.00 | 0.00 | [WIF](https://docs.cloud.google.com/iam/docs/workforce-sign-in-pingfederate) |
-| Gemini Enterprise seats | Enterprise from $30/seat/month; Team Standard from $20; Team Premium from $100; PAYG $0 seat fee plus usage | 5 seats (low: trial or PAYG; high: Team Premium) | 0.00 | 150.00 | 500.00 | [Gemini for business](https://cloud.google.com/gemini) |
-| **Total, Option A (Data Studio Pro)** | | | **17.65** | **271.45** | **1,225.90** | |
 | Looker (Option B), replaces Data Studio Pro | No public price; annual contract; includes 10 Standard and 2 Developer users | A12 | 3,000.00 | 4,000.00 | 5,000.00 | [Looker pricing](https://cloud.google.com/looker/pricing) |
-| **Total, Option B (Looker)** | | | **3,017.65** | **4,226.45** | **6,180.90** | |
 
-Option B total = Option A total - Data Studio Pro + Looker. The low case drops Data Studio Pro
-because the free Data Studio is enough for a two-page report with viewer's credentials.
-
-## 3. One month and three months
+The low case drops Data Studio Pro because the free Data Studio is enough for a two-page report with
+viewer's credentials.
 
 | Scenario | Low | Expected | High |
 | --- | ---: | ---: | ---: |
-| Data estate only, Option A (comparable to the Fabric and Databricks data estates) | $8.99 | $81.85 | $373.43 |
-| Data estate only, three months | $26.97 | $245.55 | $1,120.29 |
-| **All-in, Option A (Data Studio Pro), one month** | **$17.65** | **$271.45** | **$1,225.90** |
-| **All-in, Option A, three months (Jan–Mar 2027)** | **$52.96** | **$814.34** | **$3,677.70** |
-| All-in, Option B (Looker), one month | $3,017.65 | $4,226.45 | $6,180.90 |
-| All-in, Option B, three months | $9,052.96 | $12,679.34 | $18,542.70 |
-| Option B as actually contracted (12-month Looker commitment) | $36,053 | $48,679 | $63,543 |
+| Data estate only (comparable to the Fabric and Databricks data estates) | $8.99 | $36.85 | $328.43 |
+| Data estate with Data Studio Pro, one month | $8.99 | $81.85 | $373.43 |
+| Agent estate only (Foundry and Agent 365 equivalents), one month | $17.14 | $92.51 | $579.65 |
+| Agent estate only, three months | $51.42 | $277.53 | $1,738.95 |
+| **All-in, Option A (Data Studio Pro), one month** | **$26.13** | **$324.36** | **$1,453.08** |
+| **All-in, Option A, three months (Jan–Mar 2027)** | **$78.40** | **$973.08** | **$4,359.24** |
+| All-in, Option B (Looker), one month | $3,026.13 | $4,279.36 | $6,408.08 |
+| All-in, Option B, three months | $9,078.40 | $12,838.08 | $19,224.24 |
+| Option B as actually contracted (12-month Looker commitment) | $36,078 | $48,838 | $64,224 |
 
-The last row is the Looker assumption x 12 plus three months of the other Option A lines (without Data Studio Pro).
-Looker is sold on annual contracts, so a three-month Looker trial is not something to budget as
-three monthly payments.
+The last row is the Looker assumption x 12, plus three months of every other line except Data
+Studio Pro. Looker is sold on annual contracts, so a three-month Looker trial is not something to
+budget as three monthly payments.
 
-What drives the expected case: Gemini Enterprise seats ($150), Data Studio Pro ($45), model tokens
-($34) and data agent tokens ($30). BigQuery itself stays inside its free tier at this data size.
+Expected all-in breakdown: seats $150 (46%), agent estate $92.51 (29%), Data Studio Pro $45, data
+estate $36.85. BigQuery itself stays inside its free tier at this data size.
 
-## 4. Free tiers and promotions
+## 5. Free tiers and promotions
 
 | Item | Terms | Ends | Effect on the estimate |
 | --- | --- | --- | --- |
 | Data Cloud agents (data agent, Data Engineering Agent, Data Science Agent) | Free trial | **2026-12-31** | Billed from January; included in all three months |
+| Gemini 3.8 Flash introductory price | $0.75/$3.75 per 1M (global) | **2026-12-31** | Estimate uses the post-promotion $1.50/$7.50 |
+| Agent Registry skill scanning | Free, then $8 per 1M input tokens | **2026-12-31** | Not used |
 | Looker Conversational Analytics | Promotional access; pooled allocations then $3/$20 per 1M tokens overage | **2027-01-31** | Only affects Option B; overage not modeled |
-| Gemini 3.8 Flash introductory price | $0.75/$3.75 per 1M | **2026-12-31** | Estimate uses the post-promotion $1.50/$7.50 |
-| Google Cloud Free Trial | $300 credit for 90 days, new customers | 90 days from sign-up | Not applied. It would cover most of Option A expected spend if a new account were used |
-| Gemini Team Standard trial | 30 days, up to 5 seats | 30 days | Used only in the low case |
+| Google Cloud Free Trial | $300 credit for 90 days, new customers | 90 days from sign-up | Not applied. It would cover most of the Option A expected spend for one month if a new account were used |
+| Gemini Team Standard / Gemini Enterprise trials | 30 days | 30 days | Used only in the low case |
+| Google Workspace trial | 14 days | 14 days | Not applied |
 | BigQuery free tier | 10 GiB storage and 1 TiB queries per billing account per month | Ongoing | Covers storage and queries in low and expected |
 | Knowledge Catalog | 100 DCU-hours standard processing; 1 MiB metadata | Ongoing | Premium scans are not covered |
-| Cloud Run, Logging, Scheduler, Agent Search, Search grounding | Monthly free allowances (see table) | Ongoing | Keep those lines at $0 expected |
+| Agent Search | 10,000 queries and 10 GiB index a month | Ongoing | Covers document retrieval in low and expected |
+| Model Armor | 2M tokens a month | Ongoing | Covers the low case |
+| Weather API, Search grounding | 10,000 and 5,000 calls a month | Ongoing | Covers Web IQ in all cases |
+| Cloud Run, Logging, Trace, Scheduler, Artifact Registry, Secret Manager | Monthly free allowances (see tables) | Ongoing | Keep those lines at $0 or near it expected |
 | TimesFM 3.0 in `AI.FORECAST` | $0.05/$0.20 per 1M tokens; Google lists 2026-12-14 as the target enforcement date | Preview | Not used; TimesFM 2.5 is the default |
 
-## 5. Context: Fabric and Databricks
+## 6. Context: Fabric, Foundry and Databricks
 
-These are for orientation only. The Fabric line is a list price; the Databricks line is the
-sibling branch's estimate and is still pending live billing data.
+These are for orientation only. Azure figures are list prices from the
+[Azure Retail Prices API](https://prices.azure.com/api/retail/prices) for East US 2, read
+2026-12-15, at the same usage assumptions. The Databricks line is the sibling branch's estimate and
+is still pending live billing data.
 
-| Platform | Data estate cost basis | Month | Three months |
+| Platform | Cost basis | Month | Three months |
 | --- | --- | ---: | ---: |
-| Fabric | F2 capacity, $0.18/CU-hour in East US 2 ([Azure Retail Prices API](https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Microsoft%20Fabric%27%20and%20armRegionName%20eq%20%27eastus2%27), read 2026-12-15) x 2 CU x 730 h, pay-as-you-go, always on. Pausing nightly lowers it. Power BI viewers on F2 need Pro licenses (not included) | $262.80 | $788.40 |
-| Azure Databricks | 2X-Small serverless SQL warehouse with 5-minute auto-stop, serverless jobs, storage. **Pending:** replace with actual DBU and storage usage from the migration branch | ~$35–70 | ~$105–210 |
-| Google Cloud | Data estate only, Option A, expected (range $8.99–$373.43) | $81.85 | $245.55 |
+| Fabric data estate | F2 capacity, $0.18/CU-hour x 2 CU x 730 h, pay-as-you-go, always on. Pausing nightly lowers it. Power BI viewers on F2 need Pro licenses (not included) | $262.80 | $788.40 |
+| Foundry agent estate, metered lines only | AI Search Standard S1 $0.336/hour always on ($245.28); `gpt-5.4-mini` $0.75/$4.50 per 1M global at A6 ($18.00); Agent 365 bridge Container App idle at 1 vCPU / 2 GiB ($23.65); Container Registry Basic ($5.07). Excludes semantic ranker queries, Voice Live, evaluations, private endpoint and all licenses (Agent 365, Microsoft 365, Copilot) | ~$292 | ~$876 |
+| Azure Databricks data estate | 2X-Small serverless SQL warehouse with 5-minute auto-stop, serverless jobs, storage. **Pending:** replace with actual DBU and storage usage from the migration branch | ~$35–70 | ~$105–210 |
+| Google Cloud data estate | Section 2, expected (range $8.99–$328.43) | $36.85 | $110.55 |
+| Google Cloud agent estate | Section 3, expected (range $17.14–$579.65) | $92.51 | $277.53 |
 
-The three are not fully like-for-like: Fabric's F2 is a fixed capacity, and Fabric's Data Agent
-and Copilot usage draw from it, while Google bills data agent tokens and Gemini Enterprise seats
-separately, and Databricks bills SQL warehouse DBUs (Genie usage by people is free until
-2027-01-31).
+The biggest structural difference in the agent estate is retrieval. Azure AI Search S1 bills about
+$245 a month whether or not it is queried, while Agent Search is free up to 10,000 queries a month.
+On the Google side, seats (Gemini Enterprise, plus a Workspace account for the agent) cost more
+than any metered agent line.
 
-## 6. Not included
+The estates are not fully like-for-like:
 
-- Engineering time to rewrite 21 DAX measures, the report, the four write actions and the data
-  agent context.
+- Fabric's F2 is a fixed capacity, and Fabric's Data Agent and Copilot usage draw from it.
+- Google bills data-agent tokens and Gemini Enterprise seats separately.
+- Databricks bills SQL warehouse DBUs. Genie usage by people is free until 2027-01-31.
+
+## 7. Not included
+
+- Engineering time to rewrite 21 DAX measures, the report, the four write actions, the data
+  agent context, and to port the hosted agent from Agent Framework to ADK.
 - Paid Google Cloud support, committed-use discounts, Flexible Savings Plans.
 - Looker Conversational Analytics overage after 2027-01-31.
-- Microsoft-side costs that stay if the Foundry agent is kept and only the data estate moves.
+- Microsoft 365 licenses that remain if Work IQ still reads a Microsoft 365 tenant, and any
+  Microsoft-side costs if parts of the Foundry stack are kept.
+- An Agent Identity charge (not published) and a Gemini Enterprise seat for the agent itself
+  (not verified whether one is needed).
+- RAG Engine as the retrieval option. Its managed database runs on Spanner and bills all month,
+  which is why Agent Search is used instead.
+- A cascaded voice design (Chirp speech-to-text at $0.016/minute and Chirp 3 HD text-to-speech at
+  $30 per 1M characters) instead of the Live API.
 - Taxes and currency conversion.
 
 ## Sources
@@ -135,14 +197,30 @@ All accessed 2026-12-15:
 [Data Studio](https://cloud.google.com/data-studio),
 [Looker](https://cloud.google.com/looker/pricing),
 [Gemini for business](https://cloud.google.com/gemini),
+[Gemini FAQ](https://cloud.google.com/gemini/faq),
 [Gemini Enterprise editions](https://docs.cloud.google.com/gemini/enterprise/docs/editions),
+[Gemini Enterprise PAYG and quotas](https://docs.cloud.google.com/gemini/enterprise/docs/quotas-and-pay-as-you-go-usage),
 [Agent Platform](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing),
+[Agent identity](https://docs.cloud.google.com/gemini/platform/scale/runtime/agent-identity),
+[Agent Registry](https://docs.cloud.google.com/agent-registry/pricing),
 [Model Garden](https://cloud.google.com/model-garden/pricing),
 [partner models](https://cloud.google.com/model-garden/partner-models/pricing),
 [Agent Search](https://cloud.google.com/generative-ai-app-builder/pricing),
+[RAG Engine billing](https://docs.cloud.google.com/gemini/platform/build/rag-engine/rag-engine-billing),
+[Model Armor](https://cloud.google.com/security/products/model-armor),
+[Text-to-Speech](https://cloud.google.com/text-to-speech/pricing),
+[Speech-to-Text](https://cloud.google.com/speech-to-text/pricing),
+[Maps Platform](https://developers.google.com/maps/billing-and-pricing/pricing),
+[Google Workspace](https://workspace.google.com/pricing.html),
 [Cloud Run](https://cloud.google.com/run/pricing),
+[Artifact Registry](https://cloud.google.com/artifact-registry/pricing),
+[VPC and Private Service Connect](https://cloud.google.com/vpc/network-pricing),
+[Cloud DNS](https://cloud.google.com/dns/pricing),
+[Cloud NAT](https://cloud.google.com/nat/pricing),
 [Observability](https://cloud.google.com/products/observability/pricing),
 [Secret Manager](https://cloud.google.com/secret-manager/pricing),
+[Workforce Identity Federation](https://docs.cloud.google.com/iam/docs/configuring-workforce-identity-federation),
 [Storage Transfer Service](https://cloud.google.com/storage-transfer/pricing),
 [Free tier and trial](https://cloud.google.com/free/docs/free-cloud-features),
-[Cloud Billing Catalog API](https://cloud.google.com/billing/v1/how-tos/catalog-api).
+[Cloud Billing Catalog API](https://cloud.google.com/billing/v1/how-tos/catalog-api),
+[Azure Retail Prices API](https://prices.azure.com/api/retail/prices).

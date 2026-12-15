@@ -170,9 +170,14 @@ where Databricks differs.
 | Foundry toolbox (MCP) | ADK `MCPToolset`; MCP Toolbox for Databases; Agent Gateway and Agent Registry for governance | No label | Partial | [Toolbox](https://docs.cloud.google.com/bigquery/docs/pre-built-tools-with-mcp-toolbox) |
 | Foundry IQ (filtered knowledge retrieval) | Agent Search data store with metadata filters, or RAG Engine metadata search (`v1beta1`). The repo requires enforced property and validity-window filters; both must be tested for enforcement, not just ranking | RAG metadata search Preview | Partial | [RAG metadata search](https://docs.cloud.google.com/gemini/platform/build/rag-engine/use-metadata-search) |
 | Work IQ (read and mail actions) | Gemini Enterprise Microsoft 365 connector (SharePoint, OneDrive, Outlook, Teams via Graph) with actions | No label | Partial | [M365 connector](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/ms-365) |
-| Web IQ | Grounding with Google Search | No label | Equivalent | [Grounding](https://docs.cloud.google.com/gemini/platform/models/tools/grounding/grounding-with-google-search) |
+| Web IQ (weather only in this repo) | Google Maps Platform Weather API behind a governed weather tool; Grounding with Google Search for general web questions | No label | Equivalent | [Maps pricing](https://developers.google.com/maps/billing-and-pricing/pricing), [Grounding](https://docs.cloud.google.com/gemini/platform/models/tools/grounding/grounding-with-google-search) |
 | Voice Live | Gemini Live API (bidirectional audio, interruption, function calling) | No label | Equivalent | [Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/live-api) |
-| Agent 365 / Teams channel | Gemini Enterprise as the user surface. No documented Teams app | — | None | [Teams connector](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/ms-teams) |
+| Agent 365 agent identity (Entra agent ID, blueprint) | Agent Identity on Agent Runtime: a SPIFFE-based IAM principal per agent, granted its own IAM roles; Agent Registry and Agent Gateway for discovery and policy; published to Gemini Enterprise | Registry GA; Identity stage not stated | Equivalent | [Agent identity](https://docs.cloud.google.com/gemini/platform/scale/runtime/agent-identity), [Agent Registry](https://docs.cloud.google.com/agent-registry/pricing) |
+| Agent user's mailbox and Teams presence | A Google Workspace account for the agent (Gmail, Google Chat app). Gemini Enterprise's Outlook, Teams and Google Chat connectors act with the authorizing user's delegated permissions, not as the agent, so they do not replace the agent's own mailbox | Chat connector Preview | Partial | [Chat connector](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/gchat), [Outlook connector](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/ms-outlook) |
+| Agent 365 / Teams channel, Bot Service, `/api/messages` bridge | Gemini Enterprise as the user surface; it calls Agent Runtime directly, so no always-on bridge. No documented Teams app | — | None | [Teams connector](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/ms-teams) |
+| Content safety on the model deployment | Model Armor (prompt and response screening) | GA | Equivalent | [Model Armor](https://cloud.google.com/security/products/model-armor) |
+| Container Apps, Container Registry, Key Vault | Cloud Run services and jobs, Artifact Registry, Secret Manager | GA | Equivalent | [Cloud Run](https://cloud.google.com/run/pricing) |
+| VNet, private endpoint, private DNS | Private Service Connect, Cloud DNS, Direct VPC egress, Cloud NAT | GA | Equivalent | [VPC pricing](https://cloud.google.com/vpc/network-pricing) |
 | Foundry evaluations, ASSERT | Agent Evaluation (prebuilt metrics, custom LLM-judge metrics, online monitors), Gen AI evaluation service | No label; sandbox evaluation Preview | Equivalent | [Evaluate agents](https://docs.cloud.google.com/gemini/platform/optimize/evaluation/evaluate-agents) |
 | Tracing (App Insights) | Agent observability with OpenTelemetry traces, Cloud Logging, Cloud Trace | No label | Equivalent | [Observability](https://docs.cloud.google.com/gemini/platform/optimize/observability) |
 | Entra ID users | Workforce Identity Federation (OIDC or SAML) with Entra. GA for BigQuery and Looker; Data Studio unsupported; federated users cannot save queries in the federated console | GA | Partial | [WIF services](https://docs.cloud.google.com/iam/docs/federated-identity-supported-services) |
@@ -204,7 +209,11 @@ where Databricks differs.
    optimistic concurrency.
 7. **Conversation logs skip governed sources.** With RLS or masking on, data agent turns are not
    logged, so tracing relies on BigQuery job history and audit logs.
-8. **Where GCP is ahead:** a queryable property graph usable by the data agent (Fabric's graph is
+8. **The agent's own identity splits in two.** Agent Identity gives the agent its own IAM principal
+   for Google resources. But Gemini Enterprise's Microsoft 365 and Google Chat connectors act as
+   the signed-in user. For the agent to send mail and chat as itself, as the Agent 365 agent user
+   does, it needs its own Workspace account, and its Teams presence has no Google equivalent.
+9. **Where GCP is ahead:** a queryable property graph usable by the data agent (Fabric's graph is
    empty here; Databricks has none), verified queries that run as written, column-level lineage,
    and GA SQL forecasting.
 

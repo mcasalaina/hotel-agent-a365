@@ -194,7 +194,7 @@ A 60-case set with the plan's mix still has to be written. Use the same model on
 | Evaluation | Foundry evaluations; this repo's ASSERT suite and rubric evaluators | MLflow evaluation | Agent Evaluation (prebuilt and custom LLM-judge metrics, online monitors) |
 | Optimization | Foundry Agent Optimizer | MLflow prompt optimization | `adk optimize` / Agent Optimizer (stage not stated) |
 | Hotel estate status | Verified: deployed hosted agent, ASSERT and rubric evaluations in `docs/` | Not in scope of the Databricks branch | Design only |
-| Cost basis | Model tokens, Agent Service, AI Search | Model serving, Vector Search | Agent Runtime ($0.085/vCPU-hour), model tokens, Agent Search (free tier covers this corpus) |
+| Cost basis | Model tokens, Agent Service, AI Search. Metered lines about $292 a month, mostly an always-on AI Search S1 | Model serving, Vector Search | Agent Runtime ($0.085/vCPU-hour), model tokens, Agent Search (free tier covers this corpus). Whole agent estate $92.51 a month expected ($17–580), plus seats ([estimate](gcp-cost-estimate.md)) |
 
 **Scored measures, answered**
 
