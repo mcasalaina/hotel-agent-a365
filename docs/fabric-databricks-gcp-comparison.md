@@ -101,7 +101,7 @@ from `property_daily_metrics`, and a no-touch refresh when new reservation rows 
 | Lineage granularity | Item and table level; no documented column level | Table and column level | Table and supported column level; appears within 30 minutes to 24 hours; 30-day retention |
 | Forecasting | AutoML forecasting | AutoML serverless forecasting (Public Preview) | BigQuery ML `ARIMA_PLUS` (GA); `AI.FORECAST` with TimesFM 2.5; TimesFM 3.0 Preview |
 | Hotel estate status | Verified: two lakehouses, 9 notebooks, Direct Lake model (OCC 73.26%, Completed Stay Count 117,539, Room Revenue about $2.79bn), two-page report | PENDING (Databricks live results): load counts, metric-view results vs. the model | Design: BigQuery datasets, Dataform, Cloud Run actions, Data Studio or Looker |
-| Data estate cost, one month at demo usage | F2 list $262.80 always on (less when paused) | ~$35–70 estimate; PENDING (Databricks live results) | $9–373, expected $82 ([estimate](gcp-cost-estimate.md)) |
+| Data estate cost, one month at demo usage | F2 list $262.80 always on (less when paused) | ~$35–70 estimate; PENDING (Databricks live results) | $9–328, expected $37 with free Data Studio ([estimate](gcp-cost-estimate.md)) |
 
 **Scored measures, answered**
 
@@ -116,7 +116,7 @@ from `property_daily_metrics`, and a no-touch refresh when new reservation rows 
 | AI-assisted pass: prompts, corrections, code kept, approval prompts, steps the agent couldn't do | Copilot in notebooks (Preview) | Genie Code; asks approval before running code | Data Engineering Agent (GA); cannot run or schedule, so a person does both |
 | No-touch incremental rerun: dashboard updated with no manual step (y/n); minutes from file drop to dashboard; forecast in the same schedule | Not yet run on this estate | PENDING (Databricks live results) | Design: external table plus Dataform schedule; retrain as a scheduled query. Not tested |
 | Failures and blockers (count, admin or doc needed, time lost) | Recorded in this repo: the SQL endpoint needs a metadata refresh after Spark updates, and new Direct Lake models need a refresh before queries ([scripts/fabric/README.md](../scripts/fabric/README.md)) | PENDING (Databricks live results) | Unknown until tested |
-| Cost and value at list price, licenses separate | F2 $262.80 a month always on. Power BI Pro for viewers is separate | ~$35–70 first month estimate; PENDING (Databricks live results) | Data estate $9–373, expected $82 a month. Data Studio Pro $9 per user is separate |
+| Cost and value at list price, licenses separate | F2 $262.80 a month always on. Power BI Pro for viewers is separate | ~$35–70 first month estimate; PENDING (Databricks live results) | Data estate $9–328, expected $37 a month with free Data Studio. Data Studio Pro ($9 per user) is optional |
 
 ## Layer 2: Enterprise context
 
@@ -194,7 +194,7 @@ A 60-case set with the plan's mix still has to be written. Use the same model on
 | Evaluation | Foundry evaluations; this repo's ASSERT suite and rubric evaluators | MLflow evaluation | Agent Evaluation (prebuilt and custom LLM-judge metrics, online monitors) |
 | Optimization | Foundry Agent Optimizer | MLflow prompt optimization | `adk optimize` / Agent Optimizer (stage not stated) |
 | Hotel estate status | Verified: deployed hosted agent, ASSERT and rubric evaluations in `docs/` | Not in scope of the Databricks branch | Design only |
-| Cost basis | Model tokens, Agent Service, AI Search. Metered lines about $292 a month, mostly an always-on AI Search S1 | Model serving, Vector Search | Agent Runtime ($0.085/vCPU-hour), model tokens, Agent Search (free tier covers this corpus). Whole agent estate $92.51 a month expected ($17–580), plus seats ([estimate](gcp-cost-estimate.md)) |
+| Cost basis | Model tokens, Agent Service, AI Search. Metered lines about $292 a month, mostly an always-on AI Search S1 | Model serving, Vector Search | Agent Runtime ($0.085/vCPU-hour), model tokens, Agent Search (free tier covers this corpus). Whole agent estate on Gemini 4 Hydrogen $114.61 a month expected ($21–752), plus seats ([estimate](gcp-cost-estimate.md)) |
 
 **Scored measures, answered**
 
@@ -208,7 +208,7 @@ A 60-case set with the plan's mix still has to be written. Use the same model on
 | Improvement loop: steps to a redeployed version 2; did the platform propose the fix; extra optimizer model needed; rollback possible | Foundry Agent Optimizer; agent versions. Not yet run | Not in scope | `adk optimize` refines root system instructions only (stage not stated). Not tested |
 | Planted defects fixed (y/n each) | Superseded documents are already handled by enforced validity filters. Missing-ID behavior not yet scored | Not in scope | Not tested |
 | Governance checklist (0–5): agent identity, least-privilege tools, versioning and rollback, guardrails, registry and audit | Agent 365 identity, toolbox scoping and versions are in use. Not formally scored | Not in scope | Agent Registry, Agent Gateway, service identities. Guardrails not assessed |
-| Cost per 100 test conversations (model, retrieval, runtime, judge and optimizer tokens); distinct meters | Not yet measured | Not in scope | About $15 in model tokens per 100 five-turn conversations at the Claude Sonnet 5.5 list price in the [estimate](gcp-cost-estimate.md), plus Agent Runtime and judge tokens |
+| Cost per 100 test conversations (model, retrieval, runtime, judge and optimizer tokens); distinct meters | Not yet measured | Not in scope | About $15 in model tokens per 100 five-turn conversations on Gemini 4 Hydrogen at LOW thinking (about $24 at the HIGH default) in the [estimate](gcp-cost-estimate.md), plus Agent Runtime and judge tokens |
 | Products, portals, model families and preview features on the critical path | Foundry portal and SDK; preview features not yet tallied | Not in scope | Agent Platform, ADK, Model Garden, Cloud Storage; Agent Optimizer stage unknown |
 
 ## Layer 4: Data-to-AI integration
@@ -266,7 +266,7 @@ what to probe. Databricks scores wait for the sibling branch's live results.
 | Ease of completing the workflow | 3. Completed in this repo with documented workarounds | PENDING (Databricks live results) | 2–3. Hand-built reject counts, Google identities, agent publishing steps |
 | Capability | 4. Per-source instructions, Topics, DAX model; no column lineage, empty graph | PENDING (Databricks live results) | 4. Verified queries, queryable graph, GA forecasting, column lineage; no per-source instructions or Topics |
 | Integration | 5. Native Microsoft 365, Teams and Foundry MCP, verified | PENDING (Databricks live results) | 2. No Microsoft 365 or Teams publishing; per-user Google OAuth for outside agents |
-| Cost and value | 3. One meter, but always-on capacity at $262.80 a month | PENDING (Databricks live results) | 3–4. Data estate about $82 a month pay-per-use; seats and Looker raise it |
+| Cost and value | 3. One meter, but always-on capacity at $262.80 a month | PENDING (Databricks live results) | 3–4. Data estate about $37 a month pay-per-use; seats and Looker raise it |
 | Continuous improvement | 4. Foundry evaluations, ASSERT, optimizer | PENDING (Databricks live results) | 4. Agent Evaluation GA, conversation logging (except governed sources), optimizer stage unclear |
 | Customer-visible differences | Topics and Microsoft 365 reach; graph not yet usable | PENDING (Databricks live results) | Graph queries and verified queries; users leave Microsoft 365 for Gemini Enterprise |
 
@@ -321,7 +321,7 @@ Fewer meters don't guarantee a lower total cost, so the table lists both.
 | --- | --- | --- | --- |
 | Fabric | Capacity CU (one meter) | Microsoft 365 Copilot seat for the assistant; Power BI Pro for report viewers on F2 | F2 $262.80 a month, regardless of question count |
 | Azure Databricks | SQL warehouse DBUs. People's Genie use is free until 2027-01-31; service principals are billed | Microsoft 365 Copilot seat if used through Copilot | ~$35–70 first month estimate; PENDING (Databricks live results) |
-| Google Cloud | BigQuery bytes or slots, plus data-agent tokens | Gemini Enterprise seat; Looker if used | Data estate expected $82 a month; about $0.08–0.20 per question in tokens; Gemini Enterprise seats $30–100 a month each ([estimate](gcp-cost-estimate.md)) |
+| Google Cloud | BigQuery bytes or slots, plus data-agent tokens | Gemini Enterprise seat; Looker if used | Data estate expected $37 a month; about $0.08–0.20 per question in tokens; Gemini Enterprise seats $30–100 a month each ([estimate](gcp-cost-estimate.md)) |
 
 ## Open questions the plan raises, answered for Google Cloud
 
@@ -333,8 +333,9 @@ Fewer meters don't guarantee a lower total cost, so the table lists both.
 - **Promotional pricing.** Report both. Google's data-agent trial ends 2026-12-31. Genie use by
   people is free until 2027-01-31, and Looker conversational analytics promotional access ends the
   same day.
-- **Same model everywhere.** The cost estimate prices Claude Sonnet 5.5 in Google's Model Garden.
-  Confirm availability on Foundry and Databricks before locking it.
+- **Same model everywhere.** The cost estimate prices Gemini 4 Hydrogen, the intended model for a
+  Google build. Hydrogen runs only on Google, so a same-model comparison run needs a model offered
+  on all three platforms, priced separately.
 - **A Google cross-vendor hand-off leg.** The documented routes are BigLake Iceberg or Delta
   external tables, and BigQuery Omni on Azure (Enterprise only; it can't read OneLake). Both are
   untested, so keep this leg out of scope unless a Google Cloud project is approved.

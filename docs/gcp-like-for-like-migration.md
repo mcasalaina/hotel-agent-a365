@@ -64,12 +64,12 @@ dataset in the `US` multi-region. Neither choice changes the estimate.
 | Notebooks | BigQuery Studio notebooks (Colab Enterprise runtime); Serverless for Apache Spark only if PySpark is kept as-is | Fabric notebooks |
 | Write actions | Four Cloud Run functions running BigQuery multi-statement transactions | Four action notebooks |
 | Semantic layer | Option A: BigQuery views plus data-agent verified queries. Option B: Looker (Google Cloud core) LookML model | `HotelOperationsModel` |
-| Report | Option A: Data Studio Pro. Option B: Looker dashboards | `HotelOperationsReport` |
+| Report | Option A: Data Studio (free; enough for the two-page report). Option B: Looker dashboards | `HotelOperationsReport` |
 | Data agent | Conversational Analytics data agent in BigQuery Studio, published to Gemini Enterprise and exposed through the managed Conversational Analytics MCP endpoint | `HotelOperationsAgent` |
 | Ontology and graph | BigQuery Graph property graph over the 10 entity tables; Knowledge Catalog glossary, aspects and entry links | `HotelOperationsOntology` and graph model |
 | Catalog and governance | Knowledge Catalog (lineage, data quality, profiling, glossary); BigQuery row access policies, policy tags, data masking | OneLake security, Fabric lineage, Purview |
 | Forecasting | BigQuery ML `ARIMA_PLUS`; `AI.FORECAST` (TimesFM 2.5) as a zero-shot comparator | Fabric AutoML |
-| Agent | ADK agent on Agent Runtime, or keep the Foundry agent and call Google through MCP | Foundry hosted agent |
+| Agent | ADK agent on Agent Runtime with Gemini 4 Hydrogen (GA), or keep the Foundry agent and call Google through MCP | Foundry hosted agent |
 | Documents | Agent Search data store with metadata filters (or RAG Engine) | Foundry IQ / Azure AI Search |
 | Enterprise assistant | Gemini Enterprise with the Microsoft 365 connector | Microsoft 365 Copilot, Work IQ |
 | Web grounding / voice | Grounding with Google Search; Gemini Live API on Agent Runtime or Cloud Run | Web IQ; Voice Live |
