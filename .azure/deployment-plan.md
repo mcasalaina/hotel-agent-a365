@@ -4,6 +4,32 @@
 
 Deployed - Hosted Agent version 55 pinned for Voice Live
 
+## Separate Hotel Databricks deployment
+
+Status: ARM deployed, Databricks workspace access blocked
+
+Deploy `infra/hotel-databricks.bicep` with Azure CLI to the approved Hotel
+resource group in East US 2. This deployment does not change the Hosted Agent
+or Fabric item definitions. Use Unity Catalog on a Premium workspace and
+serverless compute. Load the repository's synthetic data and use Fabric only
+as a read-only comparison baseline. Verify the scope and processing
+implications of partner-powered AI before applying the approved setting.
+
+Validation: verify CLI account and resource group, compile Bicep, and run ARM
+validation and what-if before applying. Verify the workspace and Databricks
+account access before loading data.
+
+Validation proof: `az account show` and `az group show` matched the approved
+target; `az bicep build` and `az deployment group validate` succeeded.
+`az deployment group what-if` reported only the workspace as Create and
+ignored all existing resources, including Fabric.
+
+Deployment proof: `az deployment group create --mode Incremental` completed.
+The Databricks account reported `RUNNING`, a Unity Catalog metastore assignment,
+and workspace administrator access. The workspace APIs returned an org lookup
+error followed by `TEMPORARILY_UNAVAILABLE`, so workload deployment did not
+start.
+
 ## Canonical product plan
 
 See `../PLAN.md` for the complete three-phase implementation plan, property roster, data model, test matrix, Agent 365 permission runbook, and Voice Live architecture.
