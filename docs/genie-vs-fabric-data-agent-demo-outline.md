@@ -3,26 +3,24 @@
 A rough run of show, about 25–30 minutes. It uses the same hotel data and the same questions on both
 sides. The feature details are in [genie-vs-fabric-data-agent-comparison.md](genie-vs-fabric-data-agent-comparison.md).
 
-The side-by-side demo is not ready to run live. The workspace is provisioned,
-but Databricks returned `TEMPORARILY_UNAVAILABLE` before any source data or
-workloads were deployed. Treat Genie answers below as expected results, not
-observations. See the [Databricks runbook](../databricks/README.md).
+Both sides are live. The Genie answers below were observed through the
+Conversation API on 2026-12-15. See the [Databricks runbook](../databricks/README.md).
 
 ## Before the demo
 
-- [ ] Resume the Fabric capacity. The MCAPS governance automation pauses it overnight:
+- [ ] Resume the Fabric capacity. Subscription governance automation pauses it overnight:
   `az fabric capacity resume --resource-group rg-mcasalainas-4iqs-zmansoor --capacity-name hotelcapacity`
 - [ ] Start the Databricks serverless SQL warehouse so the first Genie answer doesn't wait on a cold start.
 - [ ] Sign in to Fabric (`Hotel` workspace) and to the Databricks workspace in two browser windows placed side by side.
 - [ ] Open, on the left: Fabric `HotelOperationsAgent`, `HotelOperationsReport`, `HotelOperationsOntology`.
-- [ ] Open, on the right: the Genie Agent, the AI/BI dashboard, and Catalog Explorer on the `hotel` catalog.
+- [ ] Open, on the right: the Genie Agent, the AI/BI dashboard, and Catalog Explorer on the `hotel_databricks_eastus2` catalog.
 - [ ] Run every demo question once on both sides and confirm the expected answers below.
 - [ ] Keep the latest validation output (isolation checks and benchmarks) ready as a backup.
 
 ## 1. Same data, two platforms (3 min)
 
 - Fabric: the two lakehouses, `HotelOperationsModel`, and the report's two pages.
-- Databricks: the `hotel` catalog with two schemas, the metric views, and the two dashboard pages.
+- Databricks: the `hotel_databricks_eastus2` catalog with two schemas, the metric views, and the two dashboard pages.
 - Show that the headline KPIs match: Completed Stay Count **117,539**, OCC **73.26%**, Room Revenue **$2.79bn**.
 
 ## 2. Where the context lives (8 min)

@@ -13,9 +13,13 @@ from pyspark.sql import DataFrame, functions as F, types as T
 
 dbutils.widgets.text("catalog", "hotel")
 dbutils.widgets.text("correlation_id", "")
+dbutils.widgets.text("operations_schema", "hotel_operations")
+dbutils.widgets.text("guest_services_schema", "hotel_guest_services")
 catalog = dbutils.widgets.get("catalog")
+operations_schema = dbutils.widgets.get("operations_schema")
+guest_services_schema = dbutils.widgets.get("guest_services_schema")
 correlation_id = str(UUID(dbutils.widgets.get("correlation_id")))
-if not re.fullmatch(r"[a-z][a-z0-9_]*", catalog):
+if not all(re.fullmatch(r"[a-z][a-z0-9_]*", name) for name in (catalog, operations_schema, guest_services_schema)):
     raise ValueError("Invalid Unity Catalog identifier.")
 source_root = Path(f"/Volumes/{catalog}/hotel_operations/staging/hotel-data")
 manifest = json.loads((source_root / "manifest.json").read_text(encoding="utf-8"))
@@ -46,8 +50,8 @@ for table_name, spec in SOURCE_TABLE_SPECS.items():
 # Shared fixture checks
 
 targets = {
-    **{f"{catalog}.hotel_operations.{name}": frame for name, frame in operations_tables.items()},
-    **{f"{catalog}.hotel_guest_services.{name}": frame for name, frame in guest_service_tables.items()},
+    **{f"{catalog}.{operations_schema}.{name}": frame for name, frame in operations_tables.items()},
+    **{f"{catalog}.{guest_services_schema}.{name}": frame for name, frame in guest_service_tables.items()},
 }
 existing = [name for name in targets if spark.catalog.tableExists(name)]
 if existing:
@@ -58,7 +62,7 @@ for name, frame in targets.items():
     for column in frame.columns:
         if column in descriptions["columns"]:
             frame = frame.withMetadata(column, {"comment": descriptions["columns"][column]})
-    frame.write.format("delta").mode("errorifexists").saveAsTable(name)
+    frame.write.format("delta").mode("overwrite").saveAsTable(name)
     counts[name] = spark.table(name).count()
     table_name = name.rsplit(".", 1)[-1]
     description = descriptions["tables"][table_name].replace("\\", "\\\\").replace("'", "\\'")

@@ -27,8 +27,9 @@ TRAVERSALS = [
 
 
 def ask(workspace: Workspace, agent: str, prompt: str) -> tuple[str, bool]:
-    conversations = f"/api/2.0/genie/spaces/{agent}/conversations"
-    started = workspace.request("POST", f"{conversations}/start-conversation", {"content": prompt})
+    space = f"/api/2.0/genie/spaces/{agent}"
+    conversations = f"{space}/conversations"
+    started = workspace.request("POST", f"{space}/start-conversation", {"content": prompt})
     conversation = started["conversation"]["id"]
     message = started["message"]["id"]
     resource = f"{conversations}/{conversation}/messages/{message}"
@@ -87,7 +88,7 @@ def main() -> int:
         ):
             missing.append("explicitly report no linked stay")
         passed = passed and executed and not missing
-        print(json.dumps({"check": check["name"], "queryExecuted": executed, "missingTerms": missing}), flush=True)
+        print(json.dumps({"check": check["name"], "queryExecuted": executed, "missingTerms": missing, "answer": answer[:1500]}), flush=True)
     return int(not passed)
 
 

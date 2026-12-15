@@ -5,9 +5,14 @@ CREATE OR REPLACE VIEW hotel_guest_services.hotel_property_kpis
 WITH METRICS LANGUAGE YAML AS $$
 version: 1.1
 source: |
-  SELECT k.*, p.name AS property_name, p.region
+  SELECT k.*, p.name AS property_name, p.region, COALESCE(d.disputes, 0) AS disputes
   FROM hotel_guest_services.agg_property_kpis_daily k
   LEFT JOIN hotel_operations.properties p USING (property_id)
+  LEFT JOIN (
+    SELECT property_id, service_date, SUM(total_disputes) AS disputes
+    FROM hotel_guest_services.agg_disputes_daily
+    GROUP BY property_id, service_date
+  ) d USING (property_id, service_date)
 dimensions:
   - name: property_id
     expr: property_id
@@ -37,6 +42,9 @@ measures:
     comment: Matches the Fabric measure. Use the currency dimension for single-currency results.
   - name: Completed Stay Count
     expr: SUM(completed_stays)
+  - name: Dispute Rate
+    expr: TRY_DIVIDE(SUM(disputes), SUM(completed_stays))
+    comment: Disputes per completed stay, as in the Fabric model.
   - name: Food and Beverage Revenue
     expr: MAX(CAST(NULL AS DECIMAL(20, 2)))
     comment: Intentionally undefined in the source model, not zero.

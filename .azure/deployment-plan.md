@@ -6,7 +6,7 @@ Deployed - Hosted Agent version 55 pinned for Voice Live
 
 ## Separate Hotel Databricks deployment
 
-Status: ARM deployed, Databricks workspace access blocked
+Status: Deployed and verified
 
 Deploy `infra/hotel-databricks.bicep` with Azure CLI to the approved Hotel
 resource group in East US 2. This deployment does not change the Hosted Agent
@@ -25,10 +25,12 @@ target; `az bicep build` and `az deployment group validate` succeeded.
 ignored all existing resources, including Fabric.
 
 Deployment proof: `az deployment group create --mode Incremental` completed.
-The Databricks account reported `RUNNING`, a Unity Catalog metastore assignment,
-and workspace administrator access. The workspace APIs returned an org lookup
-error followed by `TEMPORARILY_UNAVAILABLE`, so workload deployment did not
-start.
+The workspace APIs returned `TEMPORARILY_UNAVAILABLE` for about 20 minutes
+after creation and then became available without reprovisioning. The warehouse,
+tables, constraints, metric views, dashboard, domains, certification, Genie
+Agent and serverless jobs were then deployed to the workspace catalog
+`hotel_databricks_eastus2`. Row counts and governed measures match Fabric, and
+the Genie Agent passed every isolation check. See `../databricks/README.md`.
 
 ## Canonical product plan
 

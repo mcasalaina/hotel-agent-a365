@@ -11,7 +11,7 @@ from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import uuid4
 
-from build_notebook import ROOT, build_aggregate_refresh, build_initial_load
+from build_notebook import PORTS, ROOT, build_aggregate_refresh, build_initial_load, build_port
 
 AZURE_DATABRICKS = "2ff814a6-3304-4ab8-85cb-cd0e6f879c1d"
 FOLDER = "/Shared/Hotel"
@@ -49,12 +49,14 @@ class Workspace:
     def request(self, method: str, path: str, payload=None):
         if not path.startswith("/api/"):
             raise ValueError("Expected a Databricks API path.")
-        if time.monotonic() >= self.expires:
-            self.token = subprocess.check_output([
+        if time.time() >= self.expires:
+            token = json.loads(subprocess.check_output([
                 "az", "account", "get-access-token", "--subscription", self.subscription,
-                "--resource", AZURE_DATABRICKS, "--query", "accessToken", "-o", "tsv",
-            ], text=True).strip()
-            self.expires = time.monotonic() + 1800
+                "--resource", AZURE_DATABRICKS, "-o", "json",
+            ], text=True))
+            self.token = token["accessToken"]
+            # The CLI can return a cached token close to expiry; refresh five minutes early.
+            self.expires = int(token["expires_on"]) - 300
         headers = {"Authorization": f"Bearer {self.token}"}
         body = None
         if isinstance(payload, bytes):
@@ -123,29 +125,49 @@ class Workspace:
         for item in inputs:
             self.request("PUT", "/api/2.0/fs/files" + path + "/" + quote(item.name) + "?overwrite=true",
                          item.read_bytes())
+        # The ported Fabric notebooks read the fixture manifest from a sibling fixtures folder.
+        fixtures = f"/Volumes/{catalog}/hotel_operations/staging/fixtures"
+        self.request("PUT", "/api/2.0/fs/directories" + fixtures)
+        self.request("PUT", "/api/2.0/fs/files" + fixtures + "/business_scenarios.json?overwrite=true",
+                     (ROOT / "data/fixtures/business_scenarios.json").read_bytes())
 
-    def notebook_job(self, notebook: str, catalog: str):
-        title, build = {
-            "initial_load": ("HotelInitialLoad", build_initial_load),
-            "aggregate_refresh": ("HotelAggregateRefresh", build_aggregate_refresh),
-        }[notebook]
-        code = build()
+    def import_notebook(self, title: str, code: str) -> str:
         path = f"{FOLDER}/{title}"
         self.request("POST", "/api/2.0/workspace/mkdirs", {"path": FOLDER})
         self.request("POST", "/api/2.0/workspace/import", {
             "path": path, "format": "SOURCE", "language": "PYTHON", "overwrite": True,
             "content": base64.b64encode(code.encode()).decode(),
         })
-        return self.request("POST", "/api/2.2/jobs/create", {
+        return path
+
+    def notebook_job(self, notebook: str, catalog: str):
+        if notebook in PORTS:
+            title, code = PORTS[notebook], build_port(notebook)
+            defaults = dict(re.findall(r"dbutils\.widgets\.text\('([a-z_]+)', '([^']*)'\)", code))
+            defaults["workspace_id"] = catalog
+            parameters = [{"name": key, "default": value} for key, value in defaults.items()]
+            base = {}
+        else:
+            title, build = {
+                "initial_load": ("HotelInitialLoad", build_initial_load),
+                "aggregate_refresh": ("HotelAggregateRefresh", build_aggregate_refresh),
+            }[notebook]
+            code, parameters = build(), []
+            base = {"catalog": catalog, "correlation_id": str(uuid4())}
+        path = self.import_notebook(title, code)
+        existing = [job for job in self.request("GET", f"/api/2.2/jobs/list?name={quote(title)}").get("jobs", [])]
+        settings = {
             "name": title,
             "max_concurrent_runs": 1,
             "performance_target": "STANDARD",
             "tasks": [{
                 "task_key": notebook,
-                "timeout_seconds": 1800,
-                "notebook_task": {
-                    "notebook_path": path,
-                    "base_parameters": {"catalog": catalog, "correlation_id": str(uuid4())},
-                },
+                "timeout_seconds": 3600,
+                "notebook_task": {"notebook_path": path, **({"base_parameters": base} if base else {})},
             }],
-        })["job_id"]
+            **({"parameters": parameters} if parameters else {}),
+        }
+        if existing:
+            self.request("POST", "/api/2.2/jobs/reset", {"job_id": existing[0]["job_id"], "new_settings": settings})
+            return existing[0]["job_id"]
+        return self.request("POST", "/api/2.2/jobs/create", settings)["job_id"]
