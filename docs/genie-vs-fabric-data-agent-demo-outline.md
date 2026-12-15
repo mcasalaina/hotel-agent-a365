@@ -21,7 +21,7 @@ Conversation API on 2026-12-15. See the [Databricks runbook](../databricks/READM
 
 - Fabric: the two lakehouses, `HotelOperationsModel`, and the report's two pages.
 - Databricks: the `hotel_databricks_eastus2` catalog with two schemas, the metric views, and the two dashboard pages.
-- Show that the headline KPIs match: Completed Stay Count **117,539**, OCC **73.26%**, Room Revenue **$2.79bn**.
+- Show that the headline KPIs match: Completed Stay Count **117,539**, OCC **73.26%**, Room Revenue **2,787,383,441.99**. Room Revenue is a raw sum of `room_revenue` across the 8 property currencies (USD, EUR, BRL and others), so don't present it as dollars.
 
 ## 2. Where the context lives (8 min)
 
@@ -64,6 +64,8 @@ For each answer, show:
 
 Only show a difference that was verified during validation. Do not show ontology graph traversal on
 either side: in this tenant the Fabric graph is not queryable and the ontology is not mounted in the agent.
+Don't present a single Fabric miss as a capability gap. In repeated runs the Fabric agent sometimes
+omitted the reservation ID or WO-HVAC and passed on other runs. Run a question twice if it misses.
 
 ## 5. Quality and operations (3 min)
 

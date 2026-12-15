@@ -79,15 +79,19 @@ All results come from the live workspace, compared with the live Fabric items.
   found no differing rows.
 - All eight foreign keys have zero orphans.
 - Every compared measure matches the Fabric semantic model: completed stays
-  117,539, OCC 73.2625%, room revenue $2,787,383,441.99, ADR, RevPAR, ALOS,
+  117,539, OCC 73.2625%, room revenue 2,787,383,441.99 (a raw sum across the 8 property
+  currencies, not USD, in both systems), ADR, RevPAR, ALOS,
   cancellation and no-show rates, disputes (2,005), dispute rate, requests
   (37,808), restaurant covers (115,434), future bookings (141,634) and booked
-  revenue ($2,953,315,536.40).
+  revenue (2,953,315,536.40, also a cross-currency sum).
 - All 19 dashboard datasets run and both pages render.
 - The Genie Agent passed all seven Fabric isolation checks, the
   `RES-FAMILY-2026` no-stay check, and the `RES-INSTAY` to `GST-000006`,
-  `STY-0000002`, `MR-HVAC` and `WO-HVAC` traversal. The Fabric agent passed six
-  of seven checks with the same questions. See the
+  `STY-0000002`, `MR-HVAC` and `WO-HVAC` traversal in each of three runs. The
+  Fabric agent passed all of them on 2026-12-14. In four runs on 2026-12-15 it
+  scored between 7 and 9 of 9, with misses that varied from run to run: a
+  correct answer that omitted the reservation ID, one omitted work order and one
+  HTTP 500 error. See the
   [comparison](../docs/genie-vs-fabric-data-agent-comparison.md).
 - The validation job reports no problems. The reset and the four action jobs
   pass create and idempotent replay against the test schemas.

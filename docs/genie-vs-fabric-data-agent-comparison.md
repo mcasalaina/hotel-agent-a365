@@ -82,7 +82,7 @@ The two "ontologies" are different kinds of things.
 | Relationships | Ontology relationship types bound to key columns | Informational primary and foreign key constraints, which Genie also imports as join relationships | Partial | Fabric: verified, 8 relationships. Genie: verified, 8 FOREIGN KEY constraints with zero orphan rows (`databricks/ontology.sql`) |
 | Graph query | Graph model with GQL | None. Traversal is done with SQL joins. | None | Fabric: the graph is **empty and not queryable** (`GraphNotQueryable`; one refresh was cancelled on 2026-12-14). Genie: n/a |
 | Business glossary and acronyms | Agent instructions (acronym list in `stage_config.json`), Topics, ontology synonyms | Pages, general instructions, column and expression synonyms | Equivalent | Fabric: verified in instructions. Genie: verified, glossary in general instructions; Pages not created (no API) |
-| Governed metrics | Power BI semantic model measures (DAX) | Unity Catalog **metric views**. Genie SQL expressions (measures). | Equivalent | Fabric: verified (Completed Stay Count 117,539; OCC 73.26%; Room Revenue $2.79bn). Genie: verified, every Fabric measure compared by DAX matches exactly, including a 20-property slice |
+| Governed metrics | Power BI semantic model measures (DAX) | Unity Catalog **metric views**. Genie SQL expressions (measures). | Equivalent | Fabric: verified (Completed Stay Count 117,539; OCC 73.26%; Room Revenue 2,787,383,441.99, a raw sum of `room_revenue` across the 8 property currencies, not USD). Genie: verified, every Fabric measure compared by DAX matches exactly, including a 20-property slice |
 | Business domains | Fabric domains (workspace and governance level) | Unity Catalog **domains** used as Genie Ontology context | Partial | Not configured in Fabric. Genie: verified, `Hotel` domain with `Operations` and `Guest Services` subdomains |
 | Certification and trust | Endorsement of Fabric items | Unity Catalog certified and deprecated flags. Curated Genie Agents rank as authoritative. | Partial | Not configured in Fabric. Genie: verified, 40 tables and metric views certified |
 | Learned context from usage | No documented equivalent | Genie Ontology learned snippets, knowledge mining | None (Databricks only) | Genie: not evaluated |
@@ -92,16 +92,16 @@ The two "ontologies" are different kinds of things.
 
 | Fabric artifact | Fabric context content | Databricks analog | Status |
 | --- | --- | --- | --- |
-| `HotelOperations` lakehouse | Operational master and event tables | `hotel.hotel_operations` schema | Pending migration |
-| `HotelGuestServices` lakehouse | Guest, reservation, stay, folio, dispute, request and saga tables | `hotel.hotel_guest_services` schema | Pending migration |
-| `HotelOperationsModel` semantic model | OCC, ADR, RevPAR, ALOS, revenue, completed stays, bookings, cancellations | Unity Catalog metric views | Pending migration |
-| `HotelOperationsReport` | Two pages: Performance & bookings; Operations & service | AI/BI (Lakeview) dashboard with two pages | Pending migration |
-| `HotelOperationsOntology` | 10 entities, 8 relationships | Primary and foreign keys, comments, Pages, domains, certification (`databricks/ontology.sql`) | Pending migration |
-| Agent instructions (`stage_config.json`, `instructions.md`) | Source routing, 2026-11-08 strict temporal boundary, full 20-property roster rule, saga handling, acronym compendium | Genie general instructions | Pending migration |
-| Data source instructions and descriptions (`datasource.json` per source) | Authority boundaries, join keys, date semantics | Table descriptions, join relationships, SQL expression instructions, example usage guidance | Pending migration |
-| Few-shots (`fewshots.json`, 10–11 per source) | Natural-language-to-T-SQL pairs. DAX examples carried in semantic-model instructions. | Genie example SQL queries; parameterized where a trusted verified answer is useful | Pending migration |
-| Topics (`fabric/data-agent/topics/*.md`) | Topic-scoped guidance for each lakehouse | Pages plus scoped table and expression guidance | Pending migration |
-| `quality-gates.json` isolation checks (7) | Expected terms per question | Genie benchmarks plus the same checks over the Conversation API | Genie 7/7 plus 2 traversals; Fabric 6/7 on strict terms (omits the reservation ID) and misses WO-HVAC |
+| `HotelOperations` lakehouse | Operational master and event tables | `hotel_databricks_eastus2.hotel_operations` schema (12 managed Delta tables and aggregates) | Verified. Row counts match OneLake table by table (`databricks/initial_load.py`, `databricks/aggregate_refresh.py`, [README](../databricks/README.md#verified-parity)) |
+| `HotelGuestServices` lakehouse | Guest, reservation, stay, folio, dispute, request and saga tables | `hotel_databricks_eastus2.hotel_guest_services` schema (28 tables, plus 7 `ops_*` views for the Fabric shortcuts) | Verified. Row counts match OneLake, and the action-mutable tables have no content differences (`databricks/deploy.py shortcuts`) |
+| `HotelOperationsModel` semantic model | OCC, ADR, RevPAR, ALOS, revenue, completed stays, bookings, cancellations | Six metric views in `hotel_databricks_eastus2` (`*_metrics`) | Verified. Every compared DAX measure matches (`databricks/metric_views.sql`) |
+| `HotelOperationsReport` | Two pages: Performance & bookings; Operations & service | AI/BI dashboard `Hotel Operations Dashboard`, same two pages, 9 and 10 visuals | Verified. All 19 datasets run and both pages render (`databricks/build_dashboard.py`) |
+| `HotelOperationsOntology` | 10 entities, 8 relationships | 10 primary keys, 8 foreign keys, comments, domains `hotel`, `hotel-operations` and `hotel-guest-services`, certification (`databricks/ontology.sql`, `databricks/deploy.py governance`) | Verified. All foreign keys have zero orphans; 40 tables and metric views certified. Pages not created (no public API) |
+| Agent instructions (`stage_config.json`, `instructions.md`) | Source routing, 2026-11-08 strict temporal boundary, full 20-property roster rule, saga handling, acronym compendium | Genie Agent `Hotel Operations Agent` general instructions | Verified. Ported in `databricks/build_genie.py`; temporal checks pass |
+| Data source instructions and descriptions (`datasource.json` per source) | Authority boundaries, join keys, date semantics | Table and column comments, 8 join specs, general instructions (Genie has no per-source instruction slot) | Partial. Configured in `databricks/build_genie.py` and `databricks/ontology.sql`; per-source scoping is folded into agent-wide text |
+| Few-shots (`fewshots.json`, 10–11 per source) | Natural-language-to-T-SQL pairs. DAX examples carried in semantic-model instructions. | 42 Genie example SQL queries (T-SQL qualified to the catalog; DAX and GQL translated to SQL) | Verified. All 42 execute (`databricks/build_genie.py`) |
+| Topics (`fabric/data-agent/topics/*.md`) | Topic-scoped guidance for each lakehouse | Unity Catalog Pages would be the analog | Gap. Pages have no public API, so none were created; topic guidance is in Genie instructions and table comments instead |
+| `quality-gates.json` isolation checks (7) | Expected terms per question | Genie benchmarks plus the same checks over the Conversation API | Same 7 checks plus 2 traversals (`databricks/verify_genie.py`). Genie: 9/9 in each of 3 runs on 2026-12-15. Fabric (same published MCP endpoint): 8/8 on 2026-12-14; on 2026-12-15 four runs scored 7/9, 8/9, 7/9 and 9/9. The misses vary from run to run: `family-reservation-room-count` returned the correct room count, hotel and dates but omitted the reservation ID in 3 of 4 runs; WO-HVAC was omitted from the in-stay trace once and included in the other 3 runs; one call returned HTTP 500. No Fabric answer contradicted the data. This is run-to-run variation, not a capability gap |
 
 ## 5. Gaps to state plainly in a demo
 
@@ -110,8 +110,10 @@ The two "ontologies" are different kinds of things.
 - Genie has no **GQL or graph** layer. Fabric has one, but in this tenant the Fabric graph is empty and
   the ontology is not mounted in the agent. Neither side demonstrates ontology-driven graph traversal
   today. Both answered through key joins. On 2026-12-15 Genie traced
-  RES-INSTAY to GST-000006, STY-0000002, MR-HVAC and WO-HVAC. The Fabric agent
-  stopped at MR-HVAC and could not confirm the work order.
+  RES-INSTAY to GST-000006, STY-0000002, MR-HVAC and WO-HVAC in 3 of 3 runs. The
+  Fabric agent traced the same chain in 3 of 4 runs; in one run it stopped at MR-HVAC.
+  The source data has every link (`MR-HVAC.stay_id = STY-0000002`,
+  `WO-HVAC.maintenance_request_id = MR-HVAC`), so the miss was run-to-run variation.
 - Fabric can combine T-SQL, DAX and KQL in one agent. Genie runs Databricks SQL only, so it relies on
   metric views instead of DAX.
 - Genie's prompt matching, trusted-asset verified answers, benchmarks UI and monitoring tab have no
