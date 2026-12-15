@@ -100,7 +100,9 @@ documents.
 | Looker (Option B), replaces Data Studio Pro | No public price; annual contract; includes 10 Standard and 2 Developer users | A12 | 3,000.00 | 4,000.00 | 5,000.00 | [Looker pricing](https://cloud.google.com/looker/pricing) |
 
 The low case drops Data Studio Pro because the free Data Studio is enough for a two-page report with
-viewer's credentials.
+viewer's credentials. It also has no seat charge (Gemini Enterprise trial or PAYG). So the low
+"all-in" figures below contain neither seats nor Data Studio Pro. If the low case keeps Data Studio
+Pro, add $45 a month: $71.13 for one month and $213.39 for three months.
 
 | Scenario | Low | Expected | High |
 | --- | ---: | ---: | ---: |
@@ -108,11 +110,11 @@ viewer's credentials.
 | Data estate with Data Studio Pro, one month | $8.99 | $81.85 | $373.43 |
 | Agent estate only (Foundry and Agent 365 equivalents), one month | $17.14 | $92.51 | $579.65 |
 | Agent estate only, three months | $51.42 | $277.53 | $1,738.95 |
-| **All-in, Option A (Data Studio Pro), one month** | **$26.13** | **$324.36** | **$1,453.08** |
+| **All-in, Option A (Data Studio Pro in expected and high; free Data Studio in low), one month** | **$26.13** | **$324.36** | **$1,453.08** |
 | **All-in, Option A, three months (Jan–Mar 2027)** | **$78.40** | **$973.08** | **$4,359.24** |
 | All-in, Option B (Looker), one month | $3,026.13 | $4,279.36 | $6,408.08 |
 | All-in, Option B, three months | $9,078.40 | $12,838.08 | $19,224.24 |
-| Option B as actually contracted (12-month Looker commitment) | $36,078 | $48,838 | $64,224 |
+| Option B as contracted (12-month Looker commitment) | $36,078 | $48,838 | $64,224 |
 
 The last row is the Looker assumption x 12, plus three months of every other line except Data
 Studio Pro. Looker is sold on annual contracts, so a three-month Looker trial is not something to
