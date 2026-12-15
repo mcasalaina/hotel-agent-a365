@@ -125,6 +125,11 @@ needed. The low case also has no seat charge (Gemini Enterprise trial or PAYG).
 The last row is the Looker assumption x 12, plus three months of every other line. Looker is sold on annual contracts, so a three-month Looker trial is not something to
 budget as three monthly payments.
 
+**Budget ceiling to request: $5,000 for three months (Option A).** This is the high three-month
+total ($4,742.28) rounded up. It also covers the high case with Data Studio Pro ($4,877.28). A
+budget alert at 50%, 90% and 100% of $5,000 on the billing account would flag any overrun. Option B
+(Looker) is not covered by this ceiling.
+
 Expected all-in breakdown: seats $150 (50%), agent estate $114.61 (38%), data estate $36.85
 (12%). BigQuery itself stays inside its free tier at this data size.
 
