@@ -119,6 +119,30 @@ The two "ontologies" are different kinds of things.
 - Genie's prompt matching, trusted-asset verified answers, benchmarks UI and monitoring tab have no
   direct equivalent in the Fabric pages reviewed.
 
+## 6. Full guest-services agent: Foundry vs. Databricks
+
+The Genie Agent above is the data tool. The Foundry "Hotel Guest Services" agent that calls the
+Fabric Data Agent was also rebuilt on Databricks. Details and IDs are in
+[`databricks/README.md`](../databricks/README.md#guest-services-agent-foundry-agent-analog).
+
+| Capability | Foundry | Databricks build | Status |
+| --- | --- | --- | --- |
+| Agent runtime | Foundry hosted agent (Agent Framework) | MLflow `ResponsesAgent` on Model Serving (`databricks/guest_agent/agent.py`) | Equivalent, verified |
+| Model | Foundry model deployment | `databricks-gpt-oss-120b`; Claude endpoints not enabled for this account | Partial |
+| Knowledge | Foundry IQ with property and validity filters | Vector Search index with the same filters enforced in the tool | Equivalent, verified |
+| Data tool | Fabric Data Agent over MCP | Genie Agent over the Conversation API | Equivalent, verified |
+| Reservation writes | Fabric notebook action | Serverless job with idempotency and reread | Equivalent, verified |
+| Teams | Agent 365 bridge | Azure Bot plus relay container calling the endpoint as the signed-in user | Equivalent, verified; sign-in card and magic code, not SSO |
+| Voice | Voice Live | None | No equivalent |
+| Email and Work IQ | Work IQ tools | None; needs Frontier licenses and isn't a Databricks primitive | No equivalent |
+| Evaluation | Foundry evaluators with hotel rubric | MLflow GenAI evaluation with the same rubric (`databricks/guest_agent/evaluate_agent.py`) | Equivalent, verified; results in `docs/databricks-agent-evals.md` |
+
+Both agents use the same instructions, so they share some behaviors. The chain-wide branch of the
+data tool, copied from the Foundry tool, always asked for reservation counts, so a "rooms in each
+property" question returned booked room-nights. That was fixed in the Databricks build only. Neither
+instruction set has a third-party privacy rule, so the Databricks agent answered yes or no about
+another named guest's bookings.
+
 ## Sources
 
 - [Fabric: Data agent context](https://learn.microsoft.com/fabric/data-science/data-agent-context)

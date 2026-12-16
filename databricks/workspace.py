@@ -159,7 +159,8 @@ class Workspace:
         settings = {
             "name": title,
             "max_concurrent_runs": 1,
-            "performance_target": "STANDARD",
+            # Agents call the action jobs interactively, so they need fast serverless startup.
+            "performance_target": "PERFORMANCE_OPTIMIZED" if notebook.endswith("_action") else "STANDARD",
             "tasks": [{
                 "task_key": notebook,
                 "timeout_seconds": 3600,
