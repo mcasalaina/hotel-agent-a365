@@ -309,13 +309,16 @@ the Databricks agent does not have.
 
 Use a Python environment with `mlflow[databricks]>=3.18`, `databricks-sdk` and `openai`. Sign in
 with `az login`, and set `DATABRICKS_HOST` and `DATABRICKS_AUTH_TYPE=azure-cli`.
+Set `HOTEL_SCHEMA` to the catalog and schema that hold the
+[Unity Gateway judge services](databricks-unity-gateway.md). The Azure judge
+remains the same cross-platform baseline.
 
 ```bash
 python databricks/guest_agent/evaluate_agent.py --suite rubric \
-  --judge azure:gpt-5.4-mini --judge databricks:databricks-qwen35-122b-a10b
+  --judge azure:gpt-5.4-mini --judge "unity:$HOTEL_SCHEMA.hotel-eval-qwen"
 python databricks/guest_agent/evaluate_agent.py --suite rubric \
   --cases evaluation/hotel-servicing-rubric-cases.jsonl \
-  --judge azure:gpt-5.4-mini --judge databricks:databricks-qwen35-122b-a10b
+  --judge azure:gpt-5.4-mini --judge "unity:$HOTEL_SCHEMA.hotel-eval-qwen"
 python databricks/guest_agent/evaluate_agent.py --suite rubric \
   --rubric evaluation/hotel-servicing-rubric-chinese.json --judge azure:gpt-5.4-mini
 python databricks/guest_agent/evaluate_agent.py --suite classic --judge azure:gpt-5.4-mini

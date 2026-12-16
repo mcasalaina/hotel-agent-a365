@@ -28,6 +28,9 @@ from mlflow.types.responses import (
     ResponsesAgentResponse,
     ResponsesAgentStreamEvent,
 )
+from openai import OpenAI
+
+from unity_gateway import gateway_client
 
 def development_config() -> dict[str, Any]:
     """Local runs read the checked-in files; the logged model carries the same values as model_config."""
@@ -146,9 +149,10 @@ def date_directive(question: str) -> str:
 
 
 class HotelTools:
-    def __init__(self, client: WorkspaceClient, config: dict[str, Any]) -> None:
+    def __init__(self, client: WorkspaceClient, config: dict[str, Any], gateway: OpenAI) -> None:
         self.client = client
         self.config = config
+        self.gateway = gateway
 
     def api(self, method: str, path: str, body: dict | None = None) -> dict:
         return self.client.api_client.do(method, path, body=body) or {}
@@ -185,8 +189,10 @@ class HotelTools:
                 raise ValueError("property_id must look like HTL-###")
             filters["property_id"] = [property_id, SHARED_PROPERTY_ID]
         columns = ["document_id", "title", "property_id", "category", "valid_from", "valid_to", "source_path", "content"]
+        vector = self.gateway.embeddings.create(
+            model=self.config["embedding_model_service"], input=question.strip()).data[0].embedding
         result = self.api("POST", f"/api/2.0/vector-search/indexes/{self.config['knowledge_index']}/query", {
-            "query_text": question.strip(), "columns": columns, "num_results": 6,
+            "query_vector": vector, "columns": columns, "num_results": 6,
             "filters_json": json.dumps(filters),
         })
         rows = result.get("result", {}).get("data_array", [])
@@ -327,8 +333,8 @@ class HotelServicingAgent(ResponsesAgent):
     def __init__(self) -> None:
         self.config = CONFIG.to_dict()
         self.client = client()
-        self.llm = self.client.serving_endpoints.get_open_ai_client()
-        self.tools = HotelTools(self.client, self.config)
+        self.llm = gateway_client(self.client, "guest-agent")
+        self.tools = HotelTools(self.client, self.config, self.llm)
 
     @mlflow.trace(span_type=SpanType.TOOL)
     def call_tool(self, name: str, arguments: str) -> str:
@@ -351,7 +357,7 @@ class HotelServicingAgent(ResponsesAgent):
                     *self.prep_msgs_for_cc_llm([item.model_dump() for item in request.input])]
         for _ in range(MAX_TOOL_ROUNDS):
             response = self.llm.chat.completions.create(
-                model=self.config["llm_endpoint"], messages=messages, tools=TOOLS,
+                model=self.config["llm_model_service"], messages=messages, tools=TOOLS,
                 parallel_tool_calls=False, max_tokens=4096)
             message = response.choices[0].message
             if not message.tool_calls:

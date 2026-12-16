@@ -1,5 +1,6 @@
 # Deployment configuration for the Hotel guest-services agent. IDs are workspace-specific; deploy_agent.py overrides them.
-llm_endpoint: databricks-qwen35-122b-a10b  # Newest native model available; Claude endpoints need Databricks model-access approval
+llm_model_service: hotel_databricks_eastus2.hotel_guest_services.hotel-agent-qwen
+embedding_model_service: hotel_databricks_eastus2.hotel_guest_services.hotel-knowledge-gte
 catalog: hotel_databricks_eastus2
 operations_schema: hotel_operations
 guest_services_schema: hotel_guest_services

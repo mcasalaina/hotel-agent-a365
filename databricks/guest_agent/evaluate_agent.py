@@ -14,6 +14,7 @@ Judges:
   azure:<deployment>       Azure OpenAI deployment on the Foundry resource (default gpt-5.4-mini, the
                            Foundry run's judge, so the judge is held constant across platforms).
   databricks:<endpoint>    A Databricks Foundation Model endpoint.
+  unity:<model-service>   A Unity Gateway model service (rubric suite).
 """
 
 from __future__ import annotations
@@ -43,6 +44,7 @@ from run_hotel_rubric_eval import load_inputs, summarize  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import classic_scorers  # noqa: E402
+from unity_gateway import gateway_client  # noqa: E402
 
 AZURE_ENDPOINT = "https://mcasalainas-4iqs-zmansoor-resource.cognitiveservices.azure.com"
 
@@ -92,7 +94,9 @@ def judge_client(judge: str, workspace: WorkspaceClient, azure_endpoint: str) ->
         return OpenAI(base_url=f"{azure_endpoint.rstrip('/')}/openai/v1", api_key=azure_token()), model
     if kind == "databricks":
         return workspace.serving_endpoints.get_open_ai_client(), model
-    raise ValueError("Use azure:<deployment> or databricks:<endpoint>.")
+    if kind == "unity":
+        return gateway_client(workspace, "rubric-eval"), model
+    raise ValueError("Use azure:<deployment>, unity:<model-service>, or databricks:<endpoint>.")
 
 
 def azure_token() -> str:
@@ -312,7 +316,8 @@ def main() -> None:
     parser.add_argument("--rubric", type=Path, default=ROOT / "evaluation/hotel-servicing-rubric.json")
     parser.add_argument("--endpoint", default="hotel-guest-services-agent")
     parser.add_argument("--judge", action="append",
-                        help="Repeatable azure:<deployment> or databricks:<endpoint>. Default: azure:gpt-5.4-mini")
+                        help="Repeatable azure:<deployment>, unity:<model-service> (rubric), or "
+                             "databricks:<endpoint>. Default: azure:gpt-5.4-mini")
     parser.add_argument("--azure-endpoint", default=AZURE_ENDPOINT)
     parser.add_argument("--experiment", default="/Shared/Hotel/hotel-guest-services-agent")
     parser.add_argument("--dataset", help="Unity Catalog evaluation dataset. Default: "
@@ -320,6 +325,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path,
                         default=ROOT / "artifacts/results/databricks-guest-agent" / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ"))
     args = parser.parse_args()
+    if args.suite == "classic" and any(j.startswith("unity:") for j in args.judge or []):
+        parser.error("The classic MLflow scorers do not support unity: judges; use --suite rubric.")
     args.cases = args.cases or ROOT / ("evaluation/hotel-servicing-classic-interactions.jsonl" if args.suite == "classic"
                                        else "evaluation/hotel-servicing-customer-interactions.jsonl")
     args.dataset = args.dataset or ("hotel_databricks_eastus2.hotel_guest_services.hotel_eval_"

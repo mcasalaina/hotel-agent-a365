@@ -1,15 +1,20 @@
 """Log the Hotel guest-services agent to Unity Catalog and deploy it to a Model Serving endpoint."""
 
 import argparse
-import os
+import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import mlflow
 import yaml
 from databricks import agents
+from databricks.sdk import WorkspaceClient
+
+from smoke_agent import SMOKES, check_output
 
 HERE = Path(__file__).parent
-EXAMPLE = {"input": [{"role": "user", "content": "What time does the pool close at Hotel Scottsdale Sonoran Resort?"}]}
+KNOWLEDGE_TOOL = "search_hotel_knowledge"
+EXAMPLE = {"input": [{"role": "user", "content": SMOKES[KNOWLEDGE_TOOL]}]}
 
 
 def main() -> None:
@@ -28,16 +33,22 @@ def main() -> None:
         info = mlflow.pyfunc.log_model(
             name="agent",
             python_model=str(HERE / "agent.py"),
+            code_paths=[str(HERE / "unity_gateway.py")],
             model_config=config,
             input_example=EXAMPLE,
             pip_requirements=["mlflow==3.18.0", "databricks-sdk==0.174.0", "openai==2.54.0", "httpx==0.29.0", "pyyaml==6.0.4"],
-            registered_model_name=args.model,
         )
-    version = info.registered_model_version
+    with TemporaryDirectory() as directory:
+        output = Path(directory) / "prediction.json"
+        mlflow.models.predict(model_uri=info.model_uri, input_data=EXAMPLE, output_path=str(output),
+                              env_manager="local")
+        check_output(json.loads(output.read_text(encoding="utf-8")), KNOWLEDGE_TOOL)
+    print("Pre-deploy MLflow prediction passed", flush=True)
+    version = mlflow.register_model(info.model_uri, args.model).version
     deployment = agents.deploy(
         args.model, version, endpoint_name=args.endpoint, scale_to_zero=True,
         environment_vars={
-            "DATABRICKS_HOST": os.environ["DATABRICKS_HOST"],
+            "DATABRICKS_HOST": WorkspaceClient().config.host,
             "HOTEL_AGENT_CLIENT_ID": f"{{{{secrets/{args.secret_scope}/client_id}}}}",
             "HOTEL_AGENT_CLIENT_SECRET": f"{{{{secrets/{args.secret_scope}/client_secret}}}}",
         },

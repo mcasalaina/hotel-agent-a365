@@ -110,13 +110,15 @@ All results come from the live workspace, compared with the live Fabric items.
 
 This is the Databricks counterpart of the Foundry "Hotel Guest Services" hosted
 agent (`src/hotel-servicing-agent`). It uses only Databricks primitives except
-for the Teams relay host, which is an Azure Bot plus a container.
+for the Teams relay host, which is an Azure Bot plus a container. See
+[Unity Gateway setup and Foundry comparison](../docs/databricks-unity-gateway.md)
+for model routing, permissions, and migration limits.
 
 | Foundry piece | Databricks piece | Files |
 | --- | --- | --- |
 | Hosted agent (Agent Framework) | MLflow `ResponsesAgent` on Model Serving, endpoint `hotel-guest-services-agent`, UC model `hotel_databricks_eastus2.hotel_guest_services.hotel_servicing_agent` | `guest_agent/agent.py`, `deploy_agent.py` |
 | Agent instructions | Same rules, adjusted for tool names | `guest_agent/agent-instructions.md` |
-| Model deployment | `databricks-qwen35-122b-a10b` foundation model endpoint (model version 4) | `guest_agent/agent_config.yaml` |
+| Model deployment | Qwen 3.5 122B A10B via the `hotel-agent-qwen` Unity Gateway service (version 4 used the legacy serving endpoint) | `guest_agent/agent_config.yaml` |
 | Foundry IQ knowledge base | Vector Search endpoint `hotel-knowledge`, index `hotel_databricks_eastus2.hotel_guest_services.hotel_knowledge_index`; property and validity-window filters are enforced in the tool | `build_knowledge.py` |
 | Fabric Data Agent tool | Genie Agent tool (Genie Conversation API), with the same property and date directives | `guest_agent/agent.py` |
 | Reservation write (Fabric notebook) | Serverless job `hotel_reservation_action`, idempotent, with a reread after the write | `workspace.py` |
@@ -130,7 +132,9 @@ for the Teams relay host, which is an Azure Bot plus a container.
 2. Create a service principal for tool calls, give it `USE`/`SELECT` on the
    catalog and `CAN_RUN` on the Genie space and warehouse, and put its client ID
    and secret in secret scope `hotel-agent`.
-3. `python guest_agent/deploy_agent.py` logs, registers, and serves the agent.
+3. [Provision the Unity Gateway services](../docs/databricks-unity-gateway.md)
+   and give the service principal query access. `python guest_agent/deploy_agent.py`
+   logs and tests the packaged agent before registering and serving it.
    It pins exact package versions, because serving otherwise resolves to the
    newest releases (an unpinned build pulled an `openai` version that broke at
    import).
@@ -173,8 +177,7 @@ The agent's tools run as the service principal.
 - No Work IQ, email, or agentic mailbox tools. They need Microsoft 365 Frontier
   licenses that this tenant doesn't have, and they aren't Databricks primitives.
 - Claude endpoints need Databricks model-access approval for this account, so
-  the agent uses `databricks-qwen35-122b-a10b`, the newest native model
-  available. Versions 2 and 3 used `databricks-gpt-oss-120b`.
+  the agent stays on Qwen 3.5 122B A10B. Versions 2 and 3 used GPT-OSS 120B.
 - Teams sign-in uses a sign-in card and magic code, not SSO.
 - Databricks now recommends Databricks Apps for new agent deployments. This
   build uses Model Serving, which is still supported.
