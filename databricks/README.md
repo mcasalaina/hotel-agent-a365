@@ -164,6 +164,8 @@ The agent's tools run as the service principal.
   Spanish question got an English answer. One answer gave check-in and
   check-out times that aren't in the knowledge documents. See
   `docs/databricks-agent-evals.md` for the rubric runs.
+- A review against the official Databricks agent skills is in
+  `docs/databricks-best-practices-review.md`.
 
 ### Gaps compared with the Foundry agent
 
