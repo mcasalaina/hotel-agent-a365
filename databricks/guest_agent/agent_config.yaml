@@ -1,5 +1,5 @@
 # Deployment configuration for the Hotel guest-services agent. IDs are workspace-specific; deploy_agent.py overrides them.
-llm_endpoint: databricks-gpt-oss-120b  # Claude endpoints are blocked for this account pending Databricks model-access approval
+llm_endpoint: databricks-qwen35-122b-a10b  # Newest native model available; Claude endpoints need Databricks model-access approval
 catalog: hotel_databricks_eastus2
 operations_schema: hotel_operations
 guest_services_schema: hotel_guest_services

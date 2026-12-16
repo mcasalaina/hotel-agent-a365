@@ -128,7 +128,7 @@ Fabric Data Agent was also rebuilt on Databricks. Details and IDs are in
 | Capability | Foundry | Databricks build | Status |
 | --- | --- | --- | --- |
 | Agent runtime | Foundry hosted agent (Agent Framework) | MLflow `ResponsesAgent` on Model Serving (`databricks/guest_agent/agent.py`) | Equivalent, verified |
-| Model | Foundry model deployment | `databricks-gpt-oss-120b`; Claude endpoints not enabled for this account | Partial |
+| Model | Foundry model deployment | `databricks-qwen35-122b-a10b` (native, newest available); Claude needs Databricks model-access approval | Partial |
 | Knowledge | Foundry IQ with property and validity filters | Vector Search index with the same filters enforced in the tool | Equivalent, verified |
 | Data tool | Fabric Data Agent over MCP | Genie Agent over the Conversation API | Equivalent, verified |
 | Reservation writes | Fabric notebook action | Serverless job with idempotency and reread | Equivalent, verified |

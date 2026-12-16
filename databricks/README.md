@@ -116,7 +116,7 @@ for the Teams relay host, which is an Azure Bot plus a container.
 | --- | --- | --- |
 | Hosted agent (Agent Framework) | MLflow `ResponsesAgent` on Model Serving, endpoint `hotel-guest-services-agent`, UC model `hotel_databricks_eastus2.hotel_guest_services.hotel_servicing_agent` | `guest_agent/agent.py`, `deploy_agent.py` |
 | Agent instructions | Same rules, adjusted for tool names | `guest_agent/agent-instructions.md` |
-| Model deployment | `databricks-gpt-oss-120b` foundation model endpoint | `guest_agent/agent_config.yaml` |
+| Model deployment | `databricks-qwen35-122b-a10b` foundation model endpoint (model version 4) | `guest_agent/agent_config.yaml` |
 | Foundry IQ knowledge base | Vector Search endpoint `hotel-knowledge`, index `hotel_databricks_eastus2.hotel_guest_services.hotel_knowledge_index`; property and validity-window filters are enforced in the tool | `build_knowledge.py` |
 | Fabric Data Agent tool | Genie Agent tool (Genie Conversation API), with the same property and date directives | `guest_agent/agent.py` |
 | Reservation write (Fabric notebook) | Serverless job `hotel_reservation_action`, idempotent, with a reread after the write | `workspace.py` |
@@ -170,8 +170,9 @@ The agent's tools run as the service principal.
 - No Voice Live equivalent. Databricks has no real-time speech agent runtime.
 - No Work IQ, email, or agentic mailbox tools. They need Microsoft 365 Frontier
   licenses that this tenant doesn't have, and they aren't Databricks primitives.
-- Claude endpoints aren't enabled for this account, so the agent uses
-  `databricks-gpt-oss-120b`.
+- Claude endpoints need Databricks model-access approval for this account, so
+  the agent uses `databricks-qwen35-122b-a10b`, the newest native model
+  available. Versions 2 and 3 used `databricks-gpt-oss-120b`.
 - Teams sign-in uses a sign-in card and magic code, not SSO.
 - Databricks now recommends Databricks Apps for new agent deployments. This
   build uses Model Serving, which is still supported.

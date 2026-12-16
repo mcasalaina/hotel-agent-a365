@@ -168,14 +168,8 @@ def create_judgment(client: OpenAI, model: str, rubric: dict[str, Any], case: di
     )
 
 
-def judge_case(client: OpenAI, model: str, rubric: dict[str, Any], case: dict[str, Any],
-               output: list, folder: Path) -> dict[str, Any]:
-    path = folder / "judgments" / f"{case['case_id']}.json"
-    if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
-    if (folder / "blocked" / path.name).exists():
-        raise RuntimeError(f"Judge prompt for {case['case_id']} was blocked by the provider's content filter")
-    dimensions = rubric["definition"]["dimensions"]
+def request_judgment(client: OpenAI, model: str, rubric: dict[str, Any], case: dict[str, Any], output: list,
+                     dimensions: list[dict[str, Any]], folder: Path) -> dict[str, Any]:
     try:
         completion = create_judgment(client, model, rubric, case, output, dimensions)
     except BadRequestError as error:
@@ -190,9 +184,25 @@ def judge_case(client: OpenAI, model: str, rubric: dict[str, Any], case: dict[st
     content = choice.message.content
     if isinstance(content, list):  # Reasoning endpoints return reasoning and text parts.
         content = "".join(part.get("text", "") for part in content if part.get("type") == "text")
-    judgment = json.loads(content)
+    return json.loads(content)
+
+
+def judge_case(client: OpenAI, model: str, rubric: dict[str, Any], case: dict[str, Any],
+               output: list, folder: Path) -> dict[str, Any]:
+    path = folder / "judgments" / f"{case['case_id']}.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    if (folder / "blocked" / path.name).exists():
+        raise RuntimeError(f"Judge prompt for {case['case_id']} was blocked by the provider's content filter")
+    dimensions = rubric["definition"]["dimensions"]
+    # A judgment that marks a dimension applicable without an integer score is re-requested once,
+    # then kept and reported as incomplete by summarize().
+    for attempt in range(2):
+        judgment = request_judgment(client, model, rubric, case, output, dimensions, folder)
+        if all(isinstance(d["score"], int) for d in judgment["dimension_scores"] if d["applicable"]):
+            break
     weights = {d["id"]: d["weight"] for d in dimensions}
-    applicable = [d for d in judgment["dimension_scores"] if d["applicable"]]
+    applicable = [d for d in judgment["dimension_scores"] if d["applicable"] and isinstance(d["score"], int)]
     if not applicable:
         raise ValueError(f"Judge returned no applicable dimensions for {case['case_id']}")
     score = sum((d["score"] - 1) * weights[d["id"]] for d in applicable) / (

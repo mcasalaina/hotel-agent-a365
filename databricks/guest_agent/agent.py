@@ -356,9 +356,9 @@ class HotelServicingAgent(ResponsesAgent):
             message = response.choices[0].message
             if not message.tool_calls:
                 yield ResponsesAgentStreamEvent(type="response.output_item.done", item=self.create_text_output_item(
-                    message.content or "", str(uuid4())))
+                    response_text(message.content), str(uuid4())))
                 return
-            messages.append({"role": "assistant", "content": message.content or "",
+            messages.append({"role": "assistant", "content": response_text(message.content),
                              "tool_calls": [call.model_dump() for call in message.tool_calls]})
             for call in message.tool_calls:
                 yield ResponsesAgentStreamEvent(type="response.output_item.done", item=self.create_function_call_item(
@@ -369,6 +369,14 @@ class HotelServicingAgent(ResponsesAgent):
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": output})
         yield ResponsesAgentStreamEvent(type="response.output_item.done", item=self.create_text_output_item(
             "I'm sorry, I couldn't finish that request. Please try again or contact the front desk.", str(uuid4())))
+
+
+def response_text(content) -> str:
+    """Return the answer text. Reasoning models such as Qwen 3.5 return a list of reasoning and text parts."""
+    if isinstance(content, list):
+        return "".join(part.get("text", "") for part in content
+                       if isinstance(part, dict) and part.get("type") == "text")
+    return content or ""
 
 
 mlflow.openai.autolog()
