@@ -31,6 +31,23 @@ at 9 PM and used Genie to confirm the hotel has 154 rooms. The restricted
 inference table recorded HTTP 200 requests from the deployed agent principal.
 The Unity usage system table recorded traffic on all four hotel model services.
 
+Results captured on 2026-12-16 with the queries and probes under
+[Reproduce](#reproduce):
+
+| Check | Result |
+| --- | --- |
+| Inference table, agent principal, HTTP 200 | 7 requests (23 HTTP 200 rows in total, none failed) |
+| `system.ai_gateway.usage`, `hotel-agent-qwen` | 21 requests, 43,279 tokens |
+| `system.ai_gateway.usage`, `hotel-knowledge-gte` | 6 requests, 128 tokens |
+| `system.ai_gateway.usage`, `hotel-eval-qwen` | 1 request, 6,366 tokens |
+| `system.ai_gateway.usage`, `hotel-eval-gpt-oss` | 6 requests, 614 tokens |
+| Guardrail policies on `hotel-agent-qwen` | Both `ENFORCE`, `PRE_CALL` and `POST_CALL`, applied to `account users` |
+| Synthetic test card | `content_filter`; `hotel_block_sensitive_data` denied pre-call (`CREDIT_CARD`) |
+| Harm-endorsing prompt | `content_filter`; `hotel_block_unsafe_content` denied pre-call |
+| Benign control | No policy result |
+| Rate limits | Agent 60 RPM / 200k TPM, GTE 60 RPM / 100k TPM, each eval service 30 RPM / 200k TPM |
+| Rate-limit probe (eval GPT-OSS at 1 RPM / 1 TPM) | HTTP 429 `REQUEST_LIMIT_EXCEEDED` for TPM and RPM; restored to 30 RPM / 200k TPM |
+
 ## Reproduce
 
 Use the authenticated Databricks workspace profile, the hotel UC schema, and
