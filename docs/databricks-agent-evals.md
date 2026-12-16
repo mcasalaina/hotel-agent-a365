@@ -11,6 +11,19 @@ The scores below are for model versions 2 and 3, which ran on `databricks-gpt-os
 Version 4 moved the agent to `databricks-qwen35-122b-a10b` and hasn't been re-evaluated. If you
 re-evaluate it, drop the Qwen second judge, because it would then be grading its own answers.
 
+## Where to see each rubric dimension
+
+Open the experiment `hotel-guest-services-agent`, then go to **Evaluation runs**, open a run, and
+click a request. The **Assessments** panel on the right lists one score from 1 to 5 for each
+applicable rubric dimension. Expand a dimension to read the judge's reason. In the run's trace
+table, use **Columns** to add the dimensions as columns.
+
+The per-dimension scores come from the saved gpt-5.4-mini judgments for the English rubric runs.
+Each dimension is logged as its own assessment. Traces are shared between the two judges, and
+Databricks allows at most 50 assessments per trace. For that reason the Qwen judge and the Chinese
+and Korean runs show only their `weighted_score`, `aggregate_pass` and `release_pass` summaries.
+Their dimension scores are in the local judgment files.
+
 ## What was run
 
 | Suite | Cases | Served model | Judges | Status |

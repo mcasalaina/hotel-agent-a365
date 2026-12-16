@@ -236,7 +236,11 @@ def run_rubric(args, workspace, rubric, cases, records, dataset_id) -> dict[str,
             result = judge_case(client, model, rubric, case, outputs, folder)["results"][0]
             failed = [d["id"] for d in result["properties"]["dimension_scores"]
                       if d["applicable"] and d["id"] in hard_gates and d["score"] != 5]
-            return [
+            # One assessment per applicable rubric dimension, so the trace view lists each criterion.
+            dimensions = [Feedback(name=d["id"], value=d["score"], rationale=d["reason"])
+                          for d in result["properties"]["dimension_scores"]
+                          if d["applicable"] and isinstance(d["score"], int)]
+            return dimensions + [
                 Feedback(name="weighted_score", value=result["score"], rationale=result["reason"]),
                 Feedback(name="aggregate_pass", value=result["passed"]),
                 Feedback(name="release_pass", value=result["passed"] and not failed,
