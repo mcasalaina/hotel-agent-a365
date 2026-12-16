@@ -1,0 +1,10 @@
+# Deployment configuration for the Hotel guest-services agent. IDs are workspace-specific; deploy_agent.py overrides them.
+llm_model_service: hotel_databricks_eastus2.hotel_guest_services.hotel-agent-qwen
+embedding_model_service: hotel_databricks_eastus2.hotel_guest_services.hotel-knowledge-gte
+catalog: hotel_databricks_eastus2
+operations_schema: hotel_operations
+guest_services_schema: hotel_guest_services
+warehouse_id: a7293ae136076b29
+genie_space_id: 3d0f9c648c1a50659d07d76149e09536
+knowledge_index: hotel_databricks_eastus2.hotel_guest_services.hotel_knowledge_index
+reservation_job_id: "1104195745076012"

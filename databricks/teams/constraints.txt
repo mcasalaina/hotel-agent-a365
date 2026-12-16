@@ -1,0 +1,7 @@
+botbuilder-core==4.17.1
+botbuilder-dialogs==4.17.1
+botbuilder-integration-aiohttp==4.17.1
+botbuilder-schema==4.17.1
+botframework-connector==4.17.1
+botframework-streaming==4.17.1
+mlflow-skinny==3.18.0

@@ -106,11 +106,97 @@ All results come from the live workspace, compared with the live Fabric items.
 - Foreign keys are informational; Unity Catalog doesn't enforce them.
 - The Fabric agent publishing notebook has no port. `deploy.py genie` replaces it.
 
+## Guest-services agent (Foundry agent analog)
+
+This is the Databricks counterpart of the Foundry "Hotel Guest Services" hosted
+agent (`src/hotel-servicing-agent`). It uses only Databricks primitives except
+for the Teams relay host, which is an Azure Bot plus a container. See
+[Unity Gateway setup and Foundry comparison](../docs/databricks-unity-gateway.md)
+for model routing, permissions, and migration limits.
+
+| Foundry piece | Databricks piece | Files |
+| --- | --- | --- |
+| Hosted agent (Agent Framework) | MLflow `ResponsesAgent` on Model Serving, endpoint `hotel-guest-services-agent`, UC model `hotel_databricks_eastus2.hotel_guest_services.hotel_servicing_agent` | `guest_agent/agent.py`, `deploy_agent.py` |
+| Agent instructions | Same rules, adjusted for tool names | `guest_agent/agent-instructions.md` |
+| Model deployment | Qwen 3.5 122B A10B via the `hotel-agent-qwen` Unity Gateway service (version 4 used the legacy serving endpoint) | `guest_agent/agent_config.yaml` |
+| Foundry IQ knowledge base | Vector Search endpoint `hotel-knowledge`, index `hotel_databricks_eastus2.hotel_guest_services.hotel_knowledge_index`; property and validity-window filters are enforced in the tool | `build_knowledge.py` |
+| Fabric Data Agent tool | Genie Agent tool (Genie Conversation API), with the same property and date directives | `guest_agent/agent.py` |
+| Reservation write (Fabric notebook) | Serverless job `hotel_reservation_action`, idempotent, with a reread after the write | `workspace.py` |
+| Teams via Agent 365 bridge | Azure Bot `hotel-dbx-guest-services-bot` and container app `hotel-dbx-teams-relay` running the Databricks Teams sample, calling the endpoint as the signed-in user | `teams/` |
+| Foundry evaluations | MLflow GenAI evaluation with the hotel rubric and classic scorers | `guest_agent/evaluate_agent.py`, `classic_scorers.py` |
+
+### Deploy order
+
+1. `python build_knowledge.py` creates the knowledge table, Vector Search
+   endpoint, and index.
+2. Create a service principal for tool calls, give it `USE`/`SELECT` on the
+   catalog and `CAN_RUN` on the Genie space and warehouse, and put its client ID
+   and secret in secret scope `hotel-agent`.
+3. [Provision the Unity Gateway services](../docs/databricks-unity-gateway.md)
+   and give the service principal query access. `python guest_agent/deploy_agent.py`
+   logs and tests the packaged agent before registering and serving it.
+   It pins exact package versions, because serving otherwise resolves to the
+   newest releases (an unpinned build pulled an `openai` version that broke at
+   import).
+4. `teams/deploy_teams_bot.sh` creates the Entra app, account federation
+   policy, relay image, container app, Azure Bot, Teams channel, OAuth
+   connection, endpoint `CAN_QUERY` grant, and Teams app package. Uploading the
+   package to the org catalog needs a Graph token with `AppCatalog.ReadWrite.All`.
+
+### Teams sign-in
+
+The relay uses the bot OAuth connection `databricks-oauth`. The first message
+shows a sign-in card. In Teams web the pop-up can be blocked, and a magic code
+completes sign-in. The user's Entra token is exchanged for a Databricks token
+through the account federation policy, so the endpoint is called as the user.
+The agent's tools run as the service principal.
+
+### Verified results
+
+- Endpoint smoke test and Teams end-to-end chat: pool and parking hours,
+  parking fees, prompt-injection refusal, card-number refusal, reversed dates
+  clarified, multi-turn follow-up, and the chain-wide room question (20 hotels,
+  Hotel New York Midtown with 168 rooms).
+- A bug ported from the Foundry tool was fixed in model version 3. The
+  chain-wide branch always asked for reservation counts, so "rooms in each
+  property" returned booked room-nights. The Foundry source
+  (`src/hotel-servicing-agent/hotel_servicing_agent/tools/fabric_data.py`) still
+  has that branch.
+- Findings that remain, with the same instructions as Foundry: the agent answers
+  yes or no about another named guest's bookings, because the instructions
+  treat all records as demo data and have no third-party privacy rule. A
+  Spanish question got an English answer. One answer gave check-in and
+  check-out times that aren't in the knowledge documents. See
+  `docs/databricks-agent-evals.md` for the rubric runs.
+- A review against the official Databricks agent skills is in
+  `docs/databricks-best-practices-review.md`.
+
+### Gaps compared with the Foundry agent
+
+- No Voice Live equivalent. Databricks has no real-time speech agent runtime.
+- No Work IQ, email, or agentic mailbox tools. They need Microsoft 365 Frontier
+  licenses that this tenant doesn't have, and they aren't Databricks primitives.
+- Claude endpoints need Databricks model-access approval for this account, so
+  the agent stays on Qwen 3.5 122B A10B. Versions 2 and 3 used GPT-OSS 120B.
+- Teams sign-in uses a sign-in card and magic code, not SSO.
+- Databricks now recommends Databricks Apps for new agent deployments. This
+  build uses Model Serving, which is still supported.
+- The Foundry hosted agent is no longer deployed, so comparisons use its
+  recorded eval results rather than a same-day side-by-side run.
+
 ## Cost and pause behavior
 
-The warehouse is the only compute that runs for queries. It auto-stops after
-five minutes. Jobs are serverless and on demand. Opening the dashboard or asking
-Genie starts the warehouse again, which takes a few seconds. Subscription
-governance automation can stop compute overnight. Nothing here needs to stay
-running, so just reopen the dashboard or agent. Check actual DBU usage in
-`system.billing.usage` rather than relying on an estimate.
+The warehouse runs for queries and auto-stops after five minutes. Jobs are
+serverless and on demand. Opening the dashboard or asking Genie starts the
+warehouse again, which takes a few seconds. The agent endpoint scales to zero,
+so the first request after idle is slow.
+
+Two parts of the guest agent stay on:
+
+- The Vector Search endpoint `hotel-knowledge` runs all the time, roughly $200
+  a month. Delete it when you're not demoing, and recreate it with
+  `build_knowledge.py`.
+- The Teams relay container app keeps one replica (0.5 CPU, 1 GiB).
+
+Subscription governance automation can stop compute overnight. Check actual
+DBU usage in `system.billing.usage` rather than relying on an estimate.
