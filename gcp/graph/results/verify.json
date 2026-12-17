@@ -1,0 +1,454 @@
+{
+  "plain_node_counts": {
+    "status": "ok",
+    "rows": [
+      {
+        "distinct_keys": "254884",
+        "element": "Folio",
+        "kind": "node",
+        "null_keys": "0",
+        "table_rows": "254884"
+      },
+      {
+        "distinct_keys": "25000",
+        "element": "Guest",
+        "kind": "node",
+        "null_keys": "0",
+        "table_rows": "25000"
+      },
+      {
+        "distinct_keys": "11153",
+        "element": "MaintenanceRequest",
+        "kind": "node",
+        "null_keys": "0",
+        "table_rows": "11153"
+      },
+      {
+        "distinct_keys": "60",
+        "element": "Outlet",
+        "kind": "node",
+        "null_keys": "0",
+        "table_rows": "60"
+      },
+      {
+        "distinct_keys": "20",
+        "element": "Property",
+        "kind": "node",
+        "null_keys": "0",
+        "table_rows": "20"
+      },
+      {
+        "distinct_keys": "268906",
+        "element": "Reservation",
+        "kind": "node",
+        "null_keys": "0",
+        "table_rows": "268906"
+      },
+      {
+        "distinct_keys": "2300",
+        "element": "Room",
+        "kind": "node",
+        "null_keys": "0",
+        "table_rows": "2300"
+      },
+      {
+        "distinct_keys": "37808",
+        "element": "SpecialRequest",
+        "kind": "node",
+        "null_keys": "0",
+        "table_rows": "37808"
+      },
+      {
+        "distinct_keys": "254884",
+        "element": "Stay",
+        "kind": "node",
+        "null_keys": "0",
+        "table_rows": "254884"
+      },
+      {
+        "distinct_keys": "11153",
+        "element": "WorkOrder",
+        "kind": "node",
+        "null_keys": "0",
+        "table_rows": "11153"
+      }
+    ]
+  },
+  "plain_edge_counts": {
+    "status": "ok",
+    "rows": [
+      {
+        "element": "GuestBookedReservation",
+        "kind": "edge",
+        "null_source_keys": "0",
+        "orphan_source_keys": "0",
+        "resolved_edges": "268906",
+        "table_rows": "268906"
+      },
+      {
+        "element": "MaintenanceRequestTracksWorkOrder",
+        "kind": "edge",
+        "null_source_keys": "0",
+        "orphan_source_keys": "0",
+        "resolved_edges": "11153",
+        "table_rows": "11153"
+      },
+      {
+        "element": "PropertyHasRoom",
+        "kind": "edge",
+        "null_source_keys": "0",
+        "orphan_source_keys": "0",
+        "resolved_edges": "2300",
+        "table_rows": "2300"
+      },
+      {
+        "element": "ReservationHasSpecialRequest",
+        "kind": "edge",
+        "null_source_keys": "0",
+        "orphan_source_keys": "0",
+        "resolved_edges": "37808",
+        "table_rows": "37808"
+      },
+      {
+        "element": "ReservationResultedInStay",
+        "kind": "edge",
+        "null_source_keys": "0",
+        "orphan_source_keys": "0",
+        "resolved_edges": "254884",
+        "table_rows": "254884"
+      },
+      {
+        "element": "StayAssignedRoom",
+        "kind": "edge",
+        "null_source_keys": "0",
+        "orphan_source_keys": "0",
+        "resolved_edges": "254884",
+        "table_rows": "254884"
+      },
+      {
+        "element": "StayHasFolio",
+        "kind": "edge",
+        "null_source_keys": "0",
+        "orphan_source_keys": "0",
+        "resolved_edges": "254884",
+        "table_rows": "254884"
+      },
+      {
+        "element": "StayTriggeredMaintenanceRequest",
+        "kind": "edge",
+        "null_source_keys": "0",
+        "orphan_source_keys": "0",
+        "resolved_edges": "11153",
+        "table_rows": "11153"
+      }
+    ]
+  },
+  "gql_node_counts": {
+    "status": "ok",
+    "rows": [
+      {
+        "element": "Folio",
+        "gql_nodes": "254884",
+        "probe_nulls": "0"
+      },
+      {
+        "element": "Guest",
+        "gql_nodes": "25000",
+        "probe_nulls": "0"
+      },
+      {
+        "element": "MaintenanceRequest",
+        "gql_nodes": "11153",
+        "probe_nulls": "0"
+      },
+      {
+        "element": "Outlet",
+        "gql_nodes": "60",
+        "probe_nulls": "0"
+      },
+      {
+        "element": "Property",
+        "gql_nodes": "20",
+        "probe_nulls": "0"
+      },
+      {
+        "element": "Reservation",
+        "gql_nodes": "268906",
+        "probe_nulls": "0"
+      },
+      {
+        "element": "Room",
+        "gql_nodes": "2300",
+        "probe_nulls": "0"
+      },
+      {
+        "element": "SpecialRequest",
+        "gql_nodes": "37808",
+        "probe_nulls": "0"
+      },
+      {
+        "element": "Stay",
+        "gql_nodes": "254884",
+        "probe_nulls": "0"
+      },
+      {
+        "element": "WorkOrder",
+        "gql_nodes": "11153",
+        "probe_nulls": "0"
+      }
+    ]
+  },
+  "gql_edge_counts": {
+    "status": "ok",
+    "rows": [
+      {
+        "dst_probe_nulls": "0",
+        "element": "GuestBookedReservation",
+        "gql_edges": "268906",
+        "src_probe_nulls": "0"
+      },
+      {
+        "dst_probe_nulls": "0",
+        "element": "MaintenanceRequestTracksWorkOrder",
+        "gql_edges": "11153",
+        "src_probe_nulls": "0"
+      },
+      {
+        "dst_probe_nulls": "0",
+        "element": "PropertyHasRoom",
+        "gql_edges": "2300",
+        "src_probe_nulls": "0"
+      },
+      {
+        "dst_probe_nulls": "0",
+        "element": "ReservationHasSpecialRequest",
+        "gql_edges": "37808",
+        "src_probe_nulls": "0"
+      },
+      {
+        "dst_probe_nulls": "0",
+        "element": "ReservationResultedInStay",
+        "gql_edges": "254884",
+        "src_probe_nulls": "0"
+      },
+      {
+        "dst_probe_nulls": "0",
+        "element": "StayAssignedRoom",
+        "gql_edges": "254884",
+        "src_probe_nulls": "0"
+      },
+      {
+        "dst_probe_nulls": "0",
+        "element": "StayHasFolio",
+        "gql_edges": "254884",
+        "src_probe_nulls": "0"
+      },
+      {
+        "dst_probe_nulls": "0",
+        "element": "StayTriggeredMaintenanceRequest",
+        "gql_edges": "11153",
+        "src_probe_nulls": "0"
+      }
+    ]
+  },
+  "traversals": {
+    "01_guest_reservation_stay_folio": {
+      "plain_sql": {
+        "status": "ok",
+        "rows": [
+          {
+            "balance": "0",
+            "currency": "USD",
+            "folio_id": "FOL-0000002",
+            "guest_id": "GST-000006",
+            "reservation_id": "RES-INSTAY",
+            "stay_id": "STY-0000002"
+          }
+        ],
+        "row_count": 1
+      },
+      "gql": {
+        "status": "ok",
+        "rows": [
+          {
+            "balance": "0",
+            "currency": "USD",
+            "folio_id": "FOL-0000002",
+            "guest_id": "GST-000006",
+            "reservation_id": "RES-INSTAY",
+            "stay_id": "STY-0000002"
+          }
+        ],
+        "row_count": 1
+      },
+      "match": true
+    },
+    "02_property_room_stay_maintenance_workorder": {
+      "plain_sql": {
+        "status": "ok",
+        "rows": [
+          {
+            "maintenance_request_id": "MR-0000002",
+            "priority": "normal",
+            "property_id": "HTL-001",
+            "property_name": "Hotel Seattle Waterfront",
+            "request_type": "plumbing",
+            "room_number": "179",
+            "status": "completed",
+            "stay_id": "STY-0000004",
+            "work_order_id": "WO-0000002"
+          },
+          {
+            "maintenance_request_id": "MR-0000003",
+            "priority": "low",
+            "property_id": "HTL-001",
+            "property_name": "Hotel Seattle Waterfront",
+            "request_type": "lighting",
+            "room_number": "214",
+            "status": "completed",
+            "stay_id": "STY-0000015",
+            "work_order_id": "WO-0000003"
+          },
+          {
+            "maintenance_request_id": "MR-0000004",
+            "priority": "high",
+            "property_id": "HTL-001",
+            "property_name": "Hotel Seattle Waterfront",
+            "request_type": "appliance",
+            "room_number": "187",
+            "status": "completed",
+            "stay_id": "STY-0000016",
+            "work_order_id": "WO-0000004"
+          },
+          {
+            "maintenance_request_id": "MR-0000005",
+            "priority": "normal",
+            "property_id": "HTL-001",
+            "property_name": "Hotel Seattle Waterfront",
+            "request_type": "appliance",
+            "room_number": "167",
+            "status": "completed",
+            "stay_id": "STY-0000024",
+            "work_order_id": "WO-0000005"
+          },
+          {
+            "maintenance_request_id": "MR-0000006",
+            "priority": "normal",
+            "property_id": "HTL-001",
+            "property_name": "Hotel Seattle Waterfront",
+            "request_type": "electrical",
+            "room_number": "176",
+            "status": "completed",
+            "stay_id": "STY-0000050",
+            "work_order_id": "WO-0000006"
+          }
+        ],
+        "row_count": 11153
+      },
+      "gql": {
+        "status": "ok",
+        "rows": [
+          {
+            "maintenance_request_id": "MR-0000002",
+            "priority": "normal",
+            "property_id": "HTL-001",
+            "property_name": "Hotel Seattle Waterfront",
+            "request_type": "plumbing",
+            "room_number": "179",
+            "status": "completed",
+            "stay_id": "STY-0000004",
+            "work_order_id": "WO-0000002"
+          },
+          {
+            "maintenance_request_id": "MR-0000003",
+            "priority": "low",
+            "property_id": "HTL-001",
+            "property_name": "Hotel Seattle Waterfront",
+            "request_type": "lighting",
+            "room_number": "214",
+            "status": "completed",
+            "stay_id": "STY-0000015",
+            "work_order_id": "WO-0000003"
+          },
+          {
+            "maintenance_request_id": "MR-0000004",
+            "priority": "high",
+            "property_id": "HTL-001",
+            "property_name": "Hotel Seattle Waterfront",
+            "request_type": "appliance",
+            "room_number": "187",
+            "status": "completed",
+            "stay_id": "STY-0000016",
+            "work_order_id": "WO-0000004"
+          },
+          {
+            "maintenance_request_id": "MR-0000005",
+            "priority": "normal",
+            "property_id": "HTL-001",
+            "property_name": "Hotel Seattle Waterfront",
+            "request_type": "appliance",
+            "room_number": "167",
+            "status": "completed",
+            "stay_id": "STY-0000024",
+            "work_order_id": "WO-0000005"
+          },
+          {
+            "maintenance_request_id": "MR-0000006",
+            "priority": "normal",
+            "property_id": "HTL-001",
+            "property_name": "Hotel Seattle Waterfront",
+            "request_type": "electrical",
+            "room_number": "176",
+            "status": "completed",
+            "stay_id": "STY-0000050",
+            "work_order_id": "WO-0000006"
+          }
+        ],
+        "row_count": 11153
+      },
+      "match": true
+    },
+    "03_res_instay_traversal": {
+      "plain_sql": {
+        "status": "ok",
+        "rows": [
+          {
+            "guest_id": "GST-000006",
+            "maintenance_request_id": "MR-HVAC",
+            "reservation_id": "RES-INSTAY",
+            "stay_id": "STY-0000002",
+            "work_order_id": "WO-HVAC"
+          }
+        ],
+        "row_count": 1
+      },
+      "gql": {
+        "status": "ok",
+        "rows": [
+          {
+            "guest_id": "GST-000006",
+            "maintenance_request_id": "MR-HVAC",
+            "reservation_id": "RES-INSTAY",
+            "stay_id": "STY-0000002",
+            "work_order_id": "WO-HVAC"
+          }
+        ],
+        "row_count": 1
+      },
+      "match": true
+    },
+    "04_reservation_without_stay": {
+      "plain_sql": {
+        "status": "ok",
+        "rows": [],
+        "row_count": 0
+      },
+      "gql": {
+        "status": "ok",
+        "rows": [],
+        "row_count": 0
+      },
+      "match": true
+    }
+  }
+}

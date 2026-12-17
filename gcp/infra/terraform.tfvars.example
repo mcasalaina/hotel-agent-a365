@@ -1,0 +1,20 @@
+# Copy to terraform.tfvars (gitignored in gcp/infra/.gitignore) and fill in.
+project_id      = "your-gcp-project-id"
+project_number  = "your-gcp-project-number"
+region          = "us-east4"
+entra_tenant_id = "your-entra-tenant-id"
+bot_app_id      = "your-bot-entra-app-id"
+
+# Set true after gcp/teams/create_wif.sh has created the entra-oidc provider.
+wif_provider_exists = false
+
+reservation_max_slots = 50
+relay_max_instances   = 3
+
+# Optional: Agent Engine ID once the ADK agent is deployed.
+agent_engine_id = ""
+
+# Optional budget (50/80/100% alerts). Leave billing_account_id empty to skip.
+billing_account_id  = ""
+budget_amount       = 100
+budget_alert_emails = []

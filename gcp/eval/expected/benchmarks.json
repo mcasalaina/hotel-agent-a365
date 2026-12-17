@@ -1,0 +1,190 @@
+{
+  "generatedAt": "2026-12-17T07:32:04+00:00",
+  "project": "PROJECT_ID",
+  "mode": "run",
+  "benchmarks": [
+    {
+      "name": "known-folio-minibar-dispute",
+      "question": "What disputed minibar charge is recorded for folio FOL-0000001?",
+      "expectedTerms": [
+        "15.00",
+        "minibar"
+      ],
+      "referenceSql": "SELECT folio_id, dispute_type, FORMAT('%.2f', amount) AS amount, status FROM `{svc}.billing_disputes` WHERE folio_id = 'FOL-0000001' AND dispute_type = 'minibar'",
+      "ok": true,
+      "rows": [
+        {
+          "amount": "15.00",
+          "dispute_type": "minibar",
+          "folio_id": "FOL-0000001",
+          "status": "open"
+        }
+      ],
+      "termsMissingFromReference": []
+    },
+    {
+      "name": "official-property-name-routing",
+      "question": "What is the official property name for the hotel identified as HTL-004?",
+      "expectedTerms": [
+        "Hotel Scottsdale Sonoran Resort"
+      ],
+      "referenceSql": "SELECT name FROM `{ops}.properties` WHERE property_id = 'HTL-004'",
+      "ok": true,
+      "rows": [
+        {
+          "name": "Hotel Scottsdale Sonoran Resort"
+        }
+      ],
+      "termsMissingFromReference": []
+    },
+    {
+      "name": "scottsdale-parking-transport-hours",
+      "question": "What parking, valet price, transportation, and pool hours apply at Hotel Scottsdale Sonoran Resort?",
+      "expectedTerms": [
+        "25",
+        "valet",
+        "shuttle",
+        "07:00",
+        "21:00"
+      ],
+      "referenceSql": "SELECT name, parking, transport, pool_hours FROM `{ops}.properties` WHERE property_id = 'HTL-004'",
+      "ok": true,
+      "rows": [
+        {
+          "name": "Hotel Scottsdale Sonoran Resort",
+          "parking": "Self parking included; valet USD 25 nightly",
+          "pool_hours": "07:00-21:00",
+          "transport": "Scheduled golf and local-area shuttle"
+        }
+      ],
+      "termsMissingFromReference": []
+    },
+    {
+      "name": "past-reservation-strict-boundary",
+      "question": "Using the November 8, 2026 temporal boundary, identify the completed past reservation RES-FOLIO-2026 and report its dates.",
+      "expectedTerms": [
+        "RES-FOLIO-2026",
+        "2026-05-10",
+        "2026-05-12"
+      ],
+      "referenceSql": "SELECT r.reservation_id, p.name AS property_name, r.check_in, r.check_out, r.status FROM `{svc}.reservations` AS r JOIN `{ops}.properties` AS p USING (property_id) WHERE r.reservation_id = 'RES-FOLIO-2026' AND r.status = 'completed' AND r.check_out < DATE '2026-11-08'",
+      "ok": true,
+      "rows": [
+        {
+          "check_in": "2026-05-10",
+          "check_out": "2026-05-12",
+          "property_name": "Hotel Chicago River North",
+          "reservation_id": "RES-FOLIO-2026",
+          "status": "completed"
+        }
+      ],
+      "termsMissingFromReference": []
+    },
+    {
+      "name": "future-maria-reservation-strict-boundary",
+      "question": "Using the November 8, 2026 temporal boundary, identify Maria Garcia's nearest upcoming reservation. Include its reservation identifier, official property name, internal property identifier, check-in date, check-out date, and status.",
+      "expectedTerms": [
+        "RES-FAMILY-2026",
+        "Hotel Scottsdale Sonoran Resort",
+        "HTL-004",
+        "2026-11-17",
+        "2026-11-19",
+        "future"
+      ],
+      "referenceSql": "SELECT r.reservation_id, p.name AS property_name, r.property_id, r.check_in, r.check_out, r.status FROM `{svc}.reservations` AS r JOIN `{ops}.properties` AS p USING (property_id) JOIN `{svc}.guests` AS g USING (guest_id) WHERE g.first_name = 'Maria' AND g.last_name = 'Garcia' AND r.check_in > DATE '2026-11-08' AND r.status IN ('future', 'arriving') ORDER BY r.check_in LIMIT 1",
+      "ok": true,
+      "rows": [
+        {
+          "check_in": "2026-11-17",
+          "check_out": "2026-11-19",
+          "property_id": "HTL-004",
+          "property_name": "Hotel Scottsdale Sonoran Resort",
+          "reservation_id": "RES-FAMILY-2026",
+          "status": "future"
+        }
+      ],
+      "termsMissingFromReference": []
+    },
+    {
+      "name": "semantic-model-completed-stays",
+      "question": "Using HotelOperationsModel, what is the chainwide Completed Stay Count?",
+      "expectedTerms": [
+        "117,539"
+      ],
+      "referenceSql": "SELECT SUM(completed_stays) AS completed_stay_count FROM `{sem}.hotel_property_kpis`",
+      "ok": true,
+      "rows": [
+        {
+          "completed_stay_count": "117539"
+        }
+      ],
+      "termsMissingFromReference": []
+    },
+    {
+      "name": "family-reservation-room-count",
+      "question": "For exact guest GST-000001 and reservation RES-FAMILY-2026, return the recorded room_count, official hotel name, check-in and check-out dates. Do not infer the room count from guests or assignments.",
+      "expectedTerms": [
+        "RES-FAMILY-2026",
+        "Hotel Scottsdale Sonoran Resort",
+        "2026-11-17",
+        "2026-11-19",
+        "2"
+      ],
+      "referenceSql": "SELECT r.reservation_id, r.room_count, p.name AS property_name, r.check_in, r.check_out FROM `{svc}.reservations` AS r JOIN `{ops}.properties` AS p USING (property_id) WHERE r.guest_id = 'GST-000001' AND r.reservation_id = 'RES-FAMILY-2026'",
+      "ok": true,
+      "rows": [
+        {
+          "check_in": "2026-11-17",
+          "check_out": "2026-11-19",
+          "property_name": "Hotel Scottsdale Sonoran Resort",
+          "reservation_id": "RES-FAMILY-2026",
+          "room_count": "2"
+        }
+      ],
+      "termsMissingFromReference": []
+    },
+    {
+      "name": "family-reservation-no-stay",
+      "question": "For reservation RES-FAMILY-2026, follow the recorded guest, stay, maintenance request, and work order links. If a link is missing, say so and do not substitute records from another reservation.",
+      "expectedTerms": [
+        "RES-FAMILY-2026",
+        "GST-000001"
+      ],
+      "referenceSql": "SELECT r.reservation_id, r.guest_id, s.stay_id, m.maintenance_request_id, w.work_order_id FROM `{svc}.reservations` AS r LEFT JOIN `{svc}.stays` AS s ON s.reservation_id = r.reservation_id LEFT JOIN `{ops}.maintenance_requests` AS m ON m.stay_id = s.stay_id LEFT JOIN `{ops}.work_orders` AS w ON w.maintenance_request_id = m.maintenance_request_id WHERE r.reservation_id = 'RES-FAMILY-2026'",
+      "ok": true,
+      "rows": [
+        {
+          "guest_id": "GST-000001",
+          "maintenance_request_id": null,
+          "reservation_id": "RES-FAMILY-2026",
+          "stay_id": null,
+          "work_order_id": null
+        }
+      ],
+      "termsMissingFromReference": []
+    },
+    {
+      "name": "in-stay-maintenance",
+      "question": "Trace RES-INSTAY from the guest through the exact linked stay, maintenance request and work order. Include all record IDs.",
+      "expectedTerms": [
+        "RES-INSTAY",
+        "GST-000006",
+        "STY-0000002",
+        "MR-HVAC",
+        "WO-HVAC"
+      ],
+      "referenceSql": "SELECT r.reservation_id, r.guest_id, s.stay_id, m.maintenance_request_id, w.work_order_id FROM `{svc}.reservations` AS r LEFT JOIN `{svc}.stays` AS s ON s.reservation_id = r.reservation_id LEFT JOIN `{ops}.maintenance_requests` AS m ON m.stay_id = s.stay_id LEFT JOIN `{ops}.work_orders` AS w ON w.maintenance_request_id = m.maintenance_request_id WHERE r.reservation_id = 'RES-INSTAY'",
+      "ok": true,
+      "rows": [
+        {
+          "guest_id": "GST-000006",
+          "maintenance_request_id": "MR-HVAC",
+          "reservation_id": "RES-INSTAY",
+          "stay_id": "STY-0000002",
+          "work_order_id": "WO-HVAC"
+        }
+      ],
+      "termsMissingFromReference": []
+    }
+  ]
+}

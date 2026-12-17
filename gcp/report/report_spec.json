@@ -1,0 +1,75 @@
+{
+  "report_name": "Hotel performance and service",
+  "source": "Ported from fabric/report (page_exec, page_service) and databricks/build_dashboard.py; visual ids, titles and bindings are kept.",
+  "currency_note": "Room Revenue, Booked Revenue, ADR and RevPAR are summed in each property's own currency. Never label them USD; filter by currency for a single-currency figure.",
+  "data_sources": {
+    "property": {"view": "hotel_property_kpis", "date_dimension": "service_date"},
+    "booking": {"view": "hotel_booking_kpis", "date_dimension": "service_date"},
+    "restaurant": {"view": "hotel_restaurant_kpis", "date_dimension": "service_date"},
+    "dispute": {"view": "hotel_dispute_kpis", "date_dimension": "service_date"},
+    "request": {"view": "hotel_request_kpis", "date_dimension": "service_date"},
+    "maintenance": {"view": "hotel_maintenance_kpis", "date_dimension": "service_date"},
+    "service_status": {
+      "custom_query": "SELECT d.dispute_type, SUM(d.open_disputes) AS open_disputes, (SELECT SUM(pending_reconciliation_requests) FROM `{{project}}.{{sem}}.hotel_request_kpis`) AS chain_pending_requests FROM `{{project}}.{{sem}}.hotel_dispute_kpis` AS d GROUP BY d.dispute_type",
+      "note": "Same chain-level scalar as the Databricks service_table; not affected by date or property controls."
+    }
+  },
+  "calculated_fields": {
+    "property": {
+      "OCC": "SUM(occupied_rooms) / SUM(sellable_rooms)",
+      "RevPAR": "SUM(room_revenue) / SUM(sellable_rooms)",
+      "ADR": "SUM(room_revenue) / SUM(occupied_rooms)",
+      "ALOS": "SUM(room_nights) / SUM(completed_stays)",
+      "Food and Beverage Revenue": "NULL"
+    },
+    "booking": {
+      "Cancellation Rate": "SUM(cancelled_bookings) / SUM(total_reservations)"
+    },
+    "maintenance": {
+      "Maintenance Response Hours": "AVG(avg_response_minutes) / 60"
+    }
+  },
+  "pages": [
+    {
+      "id": "page_exec",
+      "name": "Performance & bookings",
+      "visuals": [
+        {"id": "occ_card", "title": "Occupancy Rate", "type": "scorecard", "data_source": "property", "metrics": [{"measure": "occ", "field": "OCC", "format": "percent"}]},
+        {"id": "revenue_card", "title": "Room Revenue (source currencies)", "type": "scorecard", "data_source": "property", "metrics": [{"measure": "room_revenue", "field": "room_revenue", "aggregation": "SUM", "format": "number"}]},
+        {"id": "alos_card", "title": "Average Length of Stay", "type": "scorecard", "data_source": "property", "metrics": [{"measure": "alos", "field": "ALOS", "format": "number"}]},
+        {"id": "fb_card", "title": "Food and Beverage Revenue (not defined)", "type": "scorecard", "data_source": "property", "metrics": [{"measure": "fb_revenue", "field": "Food and Beverage Revenue", "format": "number"}], "note": "Always blank: the source has no F&B revenue."},
+        {"id": "revpar_line", "title": "RevPAR by service date", "type": "time_series", "data_source": "property", "dimension": "service_date", "metrics": [{"measure": "revpar", "field": "RevPAR", "format": "number"}]},
+        {"id": "booking_revenue", "title": "Booked Revenue by service date", "type": "time_series", "data_source": "booking", "dimension": "service_date", "metrics": [{"measure": "booked_revenue", "field": "booked_revenue", "aggregation": "SUM", "format": "number"}]},
+        {"id": "future_bookings", "title": "Future Bookings by property", "type": "column_chart", "data_source": "booking", "dimension": "property_name", "metrics": [{"measure": "future_bookings", "field": "future_bookings", "aggregation": "SUM", "format": "number"}]},
+        {"id": "cancel_rate", "title": "Cancellation Rate by service date", "type": "time_series", "data_source": "booking", "dimension": "service_date", "metrics": [{"measure": "cancellation_rate", "field": "Cancellation Rate", "format": "percent"}]},
+        {"id": "channel_table", "title": "Bookings by channel", "type": "table", "data_source": "booking", "dimension": "channel", "metrics": [{"measure": "future_bookings", "field": "future_bookings", "aggregation": "SUM", "format": "number"}, {"measure": "booked_revenue", "field": "booked_revenue", "aggregation": "SUM", "format": "number"}]}
+      ]
+    },
+    {
+      "id": "page_service",
+      "name": "Operations & service",
+      "visuals": [
+        {"id": "disputes_card", "title": "Disputes", "type": "scorecard", "data_source": "dispute", "metrics": [{"measure": "disputes", "field": "total_disputes", "aggregation": "SUM", "format": "number"}]},
+        {"id": "request_card", "title": "Requests", "type": "scorecard", "data_source": "request", "metrics": [{"measure": "requests", "field": "total_requests", "aggregation": "SUM", "format": "number"}]},
+        {"id": "completed_stays", "title": "Completed Stays by service date", "type": "time_series", "data_source": "property", "dimension": "service_date", "metrics": [{"measure": "completed_stay_count", "field": "completed_stays", "aggregation": "SUM", "format": "number"}]},
+        {"id": "occ_by_property", "title": "Occupancy Rate by property", "type": "column_chart", "data_source": "property", "dimension": "property_name", "metrics": [{"measure": "occ", "field": "OCC", "format": "percent"}]},
+        {"id": "dining_reservations", "title": "Dining reservations by service date", "type": "time_series", "data_source": "restaurant", "dimension": "service_date", "metrics": [{"measure": "restaurant_reservations", "field": "total_reservations", "aggregation": "SUM", "format": "number"}]},
+        {"id": "covers", "title": "Restaurant Covers by outlet", "type": "column_chart", "data_source": "restaurant", "dimension": "outlet_name", "metrics": [{"measure": "restaurant_covers", "field": "covers", "aggregation": "SUM", "format": "number"}]},
+        {"id": "maintenance_line", "title": "Maintenance response hours", "type": "time_series", "data_source": "maintenance", "dimension": "service_date", "metrics": [{"measure": "maintenance_response_hours", "field": "Maintenance Response Hours", "format": "number"}]},
+        {"id": "requests_table", "title": "Requests by type", "type": "table", "data_source": "request", "dimension": "request_type", "metrics": [{"measure": "requests", "field": "total_requests", "aggregation": "SUM", "format": "number"}, {"measure": "open_request_count", "field": "open_requests", "aggregation": "SUM", "format": "number"}]},
+        {"id": "restaurant_table", "title": "Dining reservations by outlet and status", "type": "table", "data_source": "restaurant", "dimension": "outlet_name", "metrics": [{"measure": null, "field": "confirmed_reservations", "aggregation": "SUM", "format": "number"}, {"measure": null, "field": "seated_reservations", "aggregation": "SUM", "format": "number"}, {"measure": null, "field": "cancelled_reservations", "aggregation": "SUM", "format": "number"}]},
+        {"id": "service_table", "title": "Open disputes and outstanding reconciliation", "type": "table", "data_source": "service_status", "dimension": "dispute_type", "metrics": [{"measure": "open_dispute_count", "field": "open_disputes", "aggregation": "SUM", "format": "number"}, {"measure": "pending_reconciliation_request_count", "field": "chain_pending_requests", "aggregation": "MAX", "format": "number"}]}
+      ]
+    }
+  ],
+  "controls": {
+    "note": "GCP addition: the Fabric and Databricks reports have no slicers. Data Studio controls apply to every chart on the page that uses a data source with the control field.",
+    "items": [
+      {"type": "date_range", "field": "service_date", "pages": ["page_exec", "page_service"]},
+      {"type": "drop_down", "field": "property_name", "pages": ["page_exec", "page_service"]},
+      {"type": "drop_down", "field": "region", "pages": ["page_exec"]},
+      {"type": "drop_down", "field": "channel", "pages": ["page_exec"]},
+      {"type": "drop_down", "field": "currency", "pages": ["page_exec"]}
+    ]
+  }
+}

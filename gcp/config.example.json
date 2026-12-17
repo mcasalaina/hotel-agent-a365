@@ -1,0 +1,19 @@
+{
+  "project_id": "your-gcp-project-id",
+  "region": "us-east4",
+  "bigquery_location": "us-east4",
+  "datasets": {
+    "operations": "hotel_operations",
+    "guest_services": "hotel_guest_services",
+    "semantic": "hotel_semantic",
+    "test_operations": "hotel_test_operations",
+    "test_guest_services": "hotel_test_guest_services"
+  },
+  "graph": "hotel_graph",
+  "model": "gemini-4-hydrogen",
+  "business_date": "2026-11-08",
+  "teams": {
+    "tenant_id": "your-entra-tenant-id",
+    "bot_app_id": "your-bot-entra-app-id"
+  }
+}

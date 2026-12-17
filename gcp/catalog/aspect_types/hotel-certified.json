@@ -1,0 +1,23 @@
+{
+  "name": "hotel-certified",
+  "type": "record",
+  "annotations": {
+    "displayName": "Hotel certified asset",
+    "description": "Certification of a hotel table or semantic view as trusted for reporting and agents, with its parity source."
+  },
+  "recordFields": [
+    {"index": 1, "name": "certified", "type": "bool",
+     "annotations": {"displayName": "Certified"}, "constraints": {"required": true}},
+    {"index": 2, "name": "status", "type": "enum",
+     "annotations": {"displayName": "Status"},
+     "enumValues": [
+       {"index": 1, "name": "CERTIFIED"},
+       {"index": 2, "name": "PROVISIONAL"},
+       {"index": 3, "name": "DEPRECATED"}
+     ]},
+    {"index": 3, "name": "parity_source", "type": "string",
+     "annotations": {"displayName": "Parity source"}},
+    {"index": 4, "name": "notes", "type": "string",
+     "annotations": {"displayName": "Notes"}}
+  ]
+}
