@@ -1,0 +1,232 @@
+[
+  {
+    "measure": "OCC",
+    "fabric_measure": true,
+    "reference": 0.732625,
+    "tolerance": 5e-06,
+    "gcp": 0.7326254484255281,
+    "independent": 0.7326254484255281,
+    "diff": 4.4842552815449466e-07,
+    "status": "PASS"
+  },
+  {
+    "measure": "ADR",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 4212.598034074,
+    "independent": 4212.598034074,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "RevPAR",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 3086.25652375,
+    "independent": 3086.25652375,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "ALOS",
+    "fabric_measure": true,
+    "reference": 2.59,
+    "tolerance": 0.005,
+    "gcp": 2.58904703970597,
+    "independent": 2.58904703970597,
+    "diff": -0.0009529602940299142,
+    "status": "PASS"
+  },
+  {
+    "measure": "Room Revenue",
+    "fabric_measure": true,
+    "reference": 2787383441.99,
+    "tolerance": 0.01,
+    "gcp": 2787383441.99,
+    "independent": 2787383441.99,
+    "diff": 0.0,
+    "status": "PASS"
+  },
+  {
+    "measure": "Food and Beverage Revenue",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": 0.0,
+    "gcp": null,
+    "independent": null,
+    "diff": null,
+    "status": "PASS"
+  },
+  {
+    "measure": "TRevPAR",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": 0.0,
+    "gcp": null,
+    "independent": null,
+    "diff": null,
+    "status": "PASS"
+  },
+  {
+    "measure": "Completed Stay Count",
+    "fabric_measure": true,
+    "reference": 117539.0,
+    "tolerance": 0.0,
+    "gcp": 117539.0,
+    "independent": 117539.0,
+    "diff": 0.0,
+    "status": "PASS"
+  },
+  {
+    "measure": "Cancellation Rate",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 0.011755037076153005,
+    "independent": 0.011755037076153005,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "No Show Rate",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 0.004075773690434575,
+    "independent": 0.004075773690434575,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "Future Bookings",
+    "fabric_measure": false,
+    "reference": 141634.0,
+    "tolerance": 0.0,
+    "gcp": 141634.0,
+    "independent": 141634.0,
+    "diff": 0.0,
+    "status": "PASS"
+  },
+  {
+    "measure": "Booked Revenue",
+    "fabric_measure": false,
+    "reference": 2953315536.4,
+    "tolerance": 0.01,
+    "gcp": 2953315536.4,
+    "independent": 2953315536.4,
+    "diff": 0.0,
+    "status": "PASS"
+  },
+  {
+    "measure": "Disputes",
+    "fabric_measure": true,
+    "reference": 2005.0,
+    "tolerance": 0.0,
+    "gcp": 2005.0,
+    "independent": 2005.0,
+    "diff": 0.0,
+    "status": "PASS"
+  },
+  {
+    "measure": "Open Dispute Count",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 50.0,
+    "independent": 50.0,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "Total Dispute Amount",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 4657926.57,
+    "independent": 4657926.57,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "Dispute Rate",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 0.017058167927241172,
+    "independent": 0.017058167927241172,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "Maintenance Response Minutes",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 146.26674460493936,
+    "independent": 146.26674460493936,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "Maintenance Response Hours",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 2.4377790767489893,
+    "independent": 2.4377790767489893,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "Requests",
+    "fabric_measure": true,
+    "reference": 37808.0,
+    "tolerance": 0.0,
+    "gcp": 37808.0,
+    "independent": 37808.0,
+    "diff": 0.0,
+    "status": "PASS"
+  },
+  {
+    "measure": "Open Request Count",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 1032.0,
+    "independent": 1032.0,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "Pending Reconciliation Request Count",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 0.0,
+    "independent": 0.0,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "Restaurant Reservations",
+    "fabric_measure": true,
+    "reference": null,
+    "tolerance": null,
+    "gcp": 35000.0,
+    "independent": 35000.0,
+    "diff": null,
+    "status": "NO REFERENCE (self-check pass)"
+  },
+  {
+    "measure": "Restaurant Covers",
+    "fabric_measure": true,
+    "reference": 115434.0,
+    "tolerance": 0.0,
+    "gcp": 115434.0,
+    "independent": 115434.0,
+    "diff": 0.0,
+    "status": "PASS"
+  }
+]

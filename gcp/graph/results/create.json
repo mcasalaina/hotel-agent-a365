@@ -1,0 +1,5 @@
+{
+  "statement": "CREATE PROPERTY GRAPH",
+  "dry_run": false,
+  "status": "ok"
+}

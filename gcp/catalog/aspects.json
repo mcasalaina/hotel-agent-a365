@@ -1,0 +1,19 @@
+{
+  "description": "Aspect values to attach to BigQuery entries (entry group @bigquery). dataset is a config.datasets key; column is optional (column-level aspect via @Schema.<column>).",
+  "aspects": [
+    {"aspect_type": "hotel-pii", "dataset": "guest_services", "table": "guests", "data": {"contains_pii": true, "pii_category": "NAME", "handling": "Synthetic data. Guest names and email are personal data; agents must return only the requesting guest's own record."}},
+    {"aspect_type": "hotel-pii", "dataset": "guest_services", "table": "guests", "column": "email", "data": {"contains_pii": true, "pii_category": "CONTACT", "handling": "Do not expose in aggregates or the graph."}},
+    {"aspect_type": "hotel-pii", "dataset": "guest_services", "table": "guests", "column": "first_name", "data": {"contains_pii": true, "pii_category": "NAME"}},
+    {"aspect_type": "hotel-pii", "dataset": "guest_services", "table": "guests", "column": "last_name", "data": {"contains_pii": true, "pii_category": "NAME"}},
+    {"aspect_type": "hotel-pii", "dataset": "guest_services", "table": "guests", "column": "country", "data": {"contains_pii": true, "pii_category": "LOCATION"}},
+    {"aspect_type": "hotel-pii", "dataset": "guest_services", "table": "guests", "column": "privacy_consent", "data": {"contains_pii": true, "pii_category": "CONSENT"}},
+    {"aspect_type": "hotel-pii", "dataset": "guest_services", "table": "payments", "data": {"contains_pii": true, "pii_category": "FINANCIAL", "handling": "Synthetic payment records."}},
+    {"aspect_type": "hotel-certified", "dataset": "semantic", "table": "hotel_property_kpis", "data": {"certified": true, "status": "CERTIFIED", "parity_source": "Fabric semantic model 'Property KPI Daily'; Databricks hotel_property_kpis", "notes": "Room revenue is in source currencies."}},
+    {"aspect_type": "hotel-certified", "dataset": "semantic", "table": "hotel_booking_kpis", "data": {"certified": true, "status": "CERTIFIED", "parity_source": "Fabric 'Booking Pace Daily'; Databricks hotel_booking_kpis"}},
+    {"aspect_type": "hotel-certified", "dataset": "semantic", "table": "hotel_restaurant_kpis", "data": {"certified": true, "status": "CERTIFIED", "parity_source": "Fabric 'Restaurant Daily'; Databricks hotel_restaurant_kpis"}},
+    {"aspect_type": "hotel-certified", "dataset": "semantic", "table": "hotel_dispute_kpis", "data": {"certified": true, "status": "CERTIFIED", "parity_source": "Fabric 'Disputes Daily'; Databricks hotel_dispute_kpis"}},
+    {"aspect_type": "hotel-certified", "dataset": "semantic", "table": "hotel_request_kpis", "data": {"certified": true, "status": "CERTIFIED", "parity_source": "Fabric 'Requests Daily'; Databricks hotel_request_kpis"}},
+    {"aspect_type": "hotel-certified", "dataset": "semantic", "table": "hotel_maintenance_kpis", "data": {"certified": true, "status": "CERTIFIED", "parity_source": "Fabric 'Maintenance Response Daily'; Databricks hotel_maintenance_kpis"}},
+    {"aspect_type": "hotel-certified", "dataset": "semantic", "table": "hotel_measure_values", "data": {"certified": true, "status": "CERTIFIED", "parity_source": "Fabric semantic model measures (21) plus Databricks Future Bookings and Booked Revenue"}}
+  ]
+}

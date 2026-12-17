@@ -1,0 +1,194 @@
+[
+  {
+    "step": "aspect-types",
+    "target": "dataplex aspect-types create hotel-certified",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.aspect-types.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "aspect-types",
+    "target": "dataplex aspect-types create hotel-pii",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.aspect-types.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries create hotel-glossary",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries categories create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.categories.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries categories create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.categories.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries categories create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.categories.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  },
+  {
+    "step": "glossary",
+    "target": "dataplex glossaries terms create",
+    "ok": false,
+    "detail": "ERROR: (gcloud.dataplex.glossaries.terms.create) Status code: 403. This API method requires billing to be enabled. Please enable billing on project #<project> by visiting https://console.developers.google.com/billing/enable?project=<project> then retry. If you enabled billing for this project recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.."
+  }
+]

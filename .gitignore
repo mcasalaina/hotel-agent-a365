@@ -71,3 +71,8 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Google Cloud local configuration
+gcp/config.json
+gcp/**/.terraform/
+gcp/**/*.tfstate*

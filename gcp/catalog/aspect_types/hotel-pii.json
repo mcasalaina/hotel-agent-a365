@@ -1,0 +1,24 @@
+{
+  "name": "hotel-pii",
+  "type": "record",
+  "annotations": {
+    "displayName": "Hotel PII classification",
+    "description": "Marks tables or columns that hold personal data in the synthetic hotel estate."
+  },
+  "recordFields": [
+    {"index": 1, "name": "contains_pii", "type": "bool",
+     "annotations": {"displayName": "Contains PII"}, "constraints": {"required": true}},
+    {"index": 2, "name": "pii_category", "type": "enum",
+     "annotations": {"displayName": "PII category"},
+     "enumValues": [
+       {"index": 1, "name": "NONE"},
+       {"index": 2, "name": "NAME"},
+       {"index": 3, "name": "CONTACT"},
+       {"index": 4, "name": "LOCATION"},
+       {"index": 5, "name": "CONSENT"},
+       {"index": 6, "name": "FINANCIAL"}
+     ]},
+    {"index": 3, "name": "handling", "type": "string",
+     "annotations": {"displayName": "Handling guidance"}}
+  ]
+}

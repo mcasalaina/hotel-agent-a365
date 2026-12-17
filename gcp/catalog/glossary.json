@@ -1,0 +1,46 @@
+{
+  "glossary": {
+    "id": "hotel-glossary",
+    "location": "global",
+    "display_name": "Hotel business glossary",
+    "description": "Business terms for the synthetic hotel estate: the 10 ontology entities, the semantic-layer measures (OCC, ADR, RevPAR, ALOS and others) and shared concepts. Ported from the Fabric ontology and semantic model."
+  },
+  "categories": [
+    {"id": "entities", "display_name": "Entities", "description": "The 10 business entities of the hotel ontology (Fabric EntityTypes / BigQuery graph node labels)."},
+    {"id": "measures", "display_name": "Measures", "description": "Semantic-layer measures. Ratios use SAFE_DIVIDE over additive components; currency amounts are raw sums across property currencies and are never USD."},
+    {"id": "concepts", "display_name": "Concepts", "description": "Shared hotel concepts and conventions used across tables and measures."}
+  ],
+  "terms": [
+    {"id": "property", "category": "entities", "display_name": "Property", "description": "A hotel in the portfolio. Key property_id; attributes name, region, city, country and operating currency. Graph label Property."},
+    {"id": "room", "category": "entities", "display_name": "Room", "description": "A physical room at a property (room number, room type, status). Key room_id. Graph label Room; Property has Room."},
+    {"id": "guest", "category": "entities", "display_name": "Guest", "description": "A person who books or stays. Key guest_id. Name and email are personal data (PII). Graph label Guest; Guest booked Reservation."},
+    {"id": "reservation", "category": "entities", "display_name": "Reservation", "description": "A booking for a property and room type with check-in/check-out dates, status, channel and rate in the property currency. Key reservation_id. A reservation may have no stay yet (for example RES-FAMILY-2026)."},
+    {"id": "stay", "category": "entities", "display_name": "Stay", "description": "The actual in-house stay that results from a reservation, assigned to a room. Key stay_id. Reservation resulted in Stay; Stay assigned Room."},
+    {"id": "outlet", "category": "entities", "display_name": "Outlet", "description": "A food and beverage outlet (restaurant, bar) at a property. Key outlet_id. Isolated in the source ontology (no relationship type)."},
+    {"id": "folio", "category": "entities", "display_name": "Folio", "description": "The guest account statement for a stay: charges, adjustments, payments, refunds and balance in the property currency. Key folio_id. Stay has Folio."},
+    {"id": "special-request", "category": "entities", "display_name": "Special request", "description": "A guest special request attached to a reservation (type, status, details). Key special_request_id. Reservation has Special request."},
+    {"id": "maintenance-request", "category": "entities", "display_name": "Maintenance request", "description": "A room maintenance issue, optionally raised during a stay. Key maintenance_request_id. Stay triggered Maintenance request."},
+    {"id": "work-order", "category": "entities", "display_name": "Work order", "description": "Engineering work that resolves a maintenance request (priority, status). Key work_order_id. Maintenance request tracks Work order."},
+
+    {"id": "occ", "category": "measures", "display_name": "OCC (Occupancy)", "description": "Occupancy rate = SUM(occupied_rooms) / SUM(sellable_rooms) from hotel_property_kpis. Fabric measure OCC. Chain reference 73.2625%."},
+    {"id": "adr", "category": "measures", "display_name": "ADR (Average Daily Rate)", "description": "Average daily rate = Room Revenue / SUM(occupied_rooms). Expressed in source currencies; only meaningful per property or currency."},
+    {"id": "revpar", "category": "measures", "display_name": "RevPAR (Revenue per Available Room)", "description": "Room Revenue / SUM(sellable_rooms) from hotel_property_kpis. Source currencies, not USD."},
+    {"id": "alos", "category": "measures", "display_name": "ALOS (Average Length of Stay)", "description": "Average length of stay in nights = SUM(room_nights) / SUM(completed_stays). Chain reference about 2.59."},
+    {"id": "room-revenue", "category": "measures", "display_name": "Room Revenue", "description": "SUM(room_revenue) in each property's own currency. A chain total is a raw sum across 8 currencies and must never be labelled USD."},
+    {"id": "trevpar", "category": "measures", "display_name": "TRevPAR (Total Revenue per Available Room)", "description": "Intentionally undefined (returns NULL, Fabric BLANK()): the data contract has no food and beverage revenue fact. Food and Beverage Revenue is likewise NULL."},
+    {"id": "completed-stay-count", "category": "measures", "display_name": "Completed Stay Count", "description": "SUM(completed_stays): stays checked out on the service date. Chain reference 117,539."},
+    {"id": "cancellation-rate", "category": "measures", "display_name": "Cancellation Rate", "description": "SUM(cancelled_bookings) / SUM(total_reservations) from hotel_booking_kpis, by check-in date and channel. No Show Rate uses no_show_bookings the same way."},
+    {"id": "dispute-rate", "category": "measures", "display_name": "Dispute Rate", "description": "Disputes / Completed Stay Count. Disputes = SUM(total_disputes) from billing disputes by opened date (chain reference 2,005)."},
+    {"id": "maintenance-response-hours", "category": "measures", "display_name": "Maintenance Response Hours", "description": "Unweighted average of daily mean maintenance response minutes, divided by 60 (matches the Fabric AVERAGE measure)."},
+    {"id": "requests", "category": "measures", "display_name": "Requests", "description": "SUM(total_requests) of guest special requests by requested date (chain reference 37,808); Open Request Count and Pending Reconciliation Request Count are its status subsets."},
+    {"id": "restaurant-covers", "category": "measures", "display_name": "Restaurant Covers", "description": "SUM(covers) of dining reservations by outlet and service date (chain reference 115,434). Restaurant Reservations counts the bookings."},
+
+    {"id": "source-currency", "category": "concepts", "display_name": "Source currency", "description": "Amounts are stored in the property's operating currency (8 currencies across the portfolio). No FX conversion exists; never sum across currencies and call it USD."},
+    {"id": "service-date", "category": "concepts", "display_name": "Service date", "description": "The business date an aggregate row belongs to: stay night, check-in date for bookings, opened date for disputes, requested or reported date for service requests."},
+    {"id": "business-date", "category": "concepts", "display_name": "Business date", "description": "The simulated 'today' of the synthetic estate (from config, 2026-11-08). Future bookings are reservations checking in after it."},
+    {"id": "pending-reconciliation", "category": "concepts", "display_name": "Pending reconciliation", "description": "Flag on mutable records whose action outcome is not yet confirmed; such rows need reconciliation before being reported as final."}
+  ],
+  "related_terms": [
+    ["occ", "revpar"], ["adr", "revpar"], ["room-revenue", "source-currency"], ["revpar", "trevpar"], ["dispute-rate", "completed-stay-count"], ["alos", "completed-stay-count"]
+  ]
+}
